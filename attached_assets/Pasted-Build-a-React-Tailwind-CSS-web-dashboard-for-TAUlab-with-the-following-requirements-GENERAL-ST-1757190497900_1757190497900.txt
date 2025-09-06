@@ -1,0 +1,57 @@
+Build a React + Tailwind CSS web dashboard for TAUlab with the following requirements:
+
+GENERAL STYLE
+- Typography: use Inter font everywhere (import from Google Fonts).
+- Clean, minimal Notion-inspired aesthetic (calm, focused, effortless).
+- Background: off-white (#FAF9F8).
+- Sidebar/nav: deep indigo (#1B2C50), text white.
+- Primary highlight: chartreuse (#E5F45D).
+- Warning/urgent accents: orange zest (#DC6F3D).
+- Tables are clean with subtle hover effects and light/pastel row highlights for statuses.
+
+LAYOUT
+- Sidebar on the left with three main tabs: Map, Equipment, Jobs.
+- Sidebar has TAUlab logo (placeholder circle for now) and bold “TAUlab” text.
+- Main area has a search bar at the top ("Search job or equipment...").
+- Top right of tables should include icons: sort, show/hide fields, export as CSV.
+
+MAP TAB
+- Simplistic placeholder map with dots for equipment/jobs.
+- Search function emphasized (search bar is primary way to find things).
+- Minimal detail—this is for quick glance, not deep navigation.
+
+EQUIPMENT TAB
+- Table view with columns: Name, Location, Status, Hours.
+- Rows should be color-coded with **light shades**:
+  - Light red (#FEE2E2) for "Close to maintenance."
+  - Light yellow (#FEF9C3) for "Near maintenance."
+- Top-right controls: sort, hide/view fields, export to CSV.
+- Allow adding/subtracting columns (stubbed with icons).
+
+JOBS TAB (PRIMARY)
+- Jobs tab should be default when app loads.
+- Tabs inside: All, Completed.
+- Jobs table columns: Name, Location, Status (upcoming, complete, delay), Total Hours, Actions.
+- Status column uses subtle, light backgrounds:
+  - Light green (#DCFCE7) for "Active/Upcoming."
+  - Light gray (#F3F4F6) for "Complete."
+  - Light orange (#FFEDD5) for "Delayed."
+- Each job row has a “View Report” button (inline action).
+
+JOB REPORT VIEW
+- When “View Report” is clicked, expand inline below the row to show:
+  - Job details (dates, notes).
+  - Table of workers/equipment: Name, Hours, Start, End.
+- Include “Export to CSV” button inside this expanded view.
+- Should collapse/expand smoothly.
+
+INTERACTIVITY
+- Use React state for tab navigation (Map, Equipment, Jobs).
+- Jobs tab should remember which job report is expanded.
+- Include placeholder data for equipment and jobs.
+
+EXTRA
+- Keep components modular (MapView, EquipmentTable, JobsTable, JobReport).
+- Focus on tables, clean spacing, minimal clutter.
+- Hover effects for rows and buttons (slight highlight with chartreuse).
+- Ensure font-family is set globally to Inter.
