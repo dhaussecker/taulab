@@ -28,7 +28,15 @@ export default function EquipmentTable({ searchQuery }: EquipmentTableProps) {
     eq.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
     eq.location.toLowerCase().includes(searchQuery.toLowerCase()) ||
     eq.status.toLowerCase().includes(searchQuery.toLowerCase())
-  );
+  ).sort((a, b) => {
+    // Sort by status priority: close-maintenance (red) > near-maintenance (yellow) > operational
+    const statusPriority = {
+      'close-maintenance': 0,
+      'near-maintenance': 1,
+      'operational': 2
+    };
+    return statusPriority[a.status as keyof typeof statusPriority] - statusPriority[b.status as keyof typeof statusPriority];
+  });
 
   const handleExport = async () => {
     try {
@@ -96,13 +104,13 @@ export default function EquipmentTable({ searchQuery }: EquipmentTableProps) {
 
       <CardContent>
         <div className="overflow-x-auto">
-          <Table>
+          <Table className="professional-table">
             <TableHeader>
-              <TableRow className="bg-muted">
-                <TableHead className="font-medium text-muted-foreground">Name</TableHead>
-                <TableHead className="font-medium text-muted-foreground">Location</TableHead>
-                <TableHead className="font-medium text-muted-foreground">Status</TableHead>
-                <TableHead className="font-medium text-muted-foreground">Hours</TableHead>
+              <TableRow>
+                <TableHead>Name</TableHead>
+                <TableHead>Location</TableHead>
+                <TableHead>Status</TableHead>
+                <TableHead>Hours</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>

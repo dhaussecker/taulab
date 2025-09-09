@@ -126,55 +126,46 @@ export default function JobsTable({ searchQuery }: JobsTableProps) {
 
       <CardContent>
         <div className="overflow-x-auto">
-          <Table>
+          <Table className="professional-table">
             <TableHeader>
-              <TableRow className="bg-muted">
-                <TableHead className="font-medium text-muted-foreground">Name</TableHead>
-                <TableHead className="font-medium text-muted-foreground">Location</TableHead>
-                <TableHead className="font-medium text-muted-foreground">Status</TableHead>
-                <TableHead className="font-medium text-muted-foreground">Total Hours</TableHead>
-                <TableHead className="font-medium text-muted-foreground">Actions</TableHead>
+              <TableRow>
+                <TableHead>Name</TableHead>
+                <TableHead>Location</TableHead>
+                <TableHead>Status</TableHead>
+                <TableHead>Total Hours</TableHead>
+                <TableHead>Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {filteredJobs.map((job) => (
-                <>
-                  <TableRow 
-                    key={job.id} 
-                    className={getRowClassName(job.status)}
-                    data-testid={`row-job-${job.id}`}
-                  >
-                    <TableCell className="font-medium" data-testid={`text-job-name-${job.id}`}>
-                      {job.name}
-                    </TableCell>
-                    <TableCell className="text-muted-foreground" data-testid={`text-job-location-${job.id}`}>
-                      {job.location}
-                    </TableCell>
-                    <TableCell data-testid={`status-job-${job.id}`}>
-                      {getStatusBadge(job.status)}
-                    </TableCell>
-                    <TableCell className="text-muted-foreground" data-testid={`text-job-hours-${job.id}`}>
-                      {job.totalHours} hrs
-                    </TableCell>
-                    <TableCell>
-                      <Button
-                        onClick={() => toggleJobReport(job.id)}
-                        className="bg-primary text-white hover:bg-primary/90 transition-colors"
-                        size="sm"
-                        data-testid={`button-view-report-${job.id}`}
-                      >
-                        {expandedJobId === job.id ? 'Hide Report' : 'View Report'}
-                      </Button>
-                    </TableCell>
-                  </TableRow>
-                  {expandedJobId === job.id && (
-                    <TableRow data-testid={`row-job-details-${job.id}`}>
-                      <TableCell colSpan={5} className="p-0">
-                        <JobReport jobId={job.id} />
-                      </TableCell>
-                    </TableRow>
-                  )}
-                </>
+                <TableRow 
+                  key={job.id} 
+                  className={getRowClassName(job.status)}
+                  data-testid={`row-job-${job.id}`}
+                >
+                  <TableCell className="font-medium" data-testid={`text-job-name-${job.id}`}>
+                    {job.name}
+                  </TableCell>
+                  <TableCell className="text-muted-foreground" data-testid={`text-job-location-${job.id}`}>
+                    {job.location}
+                  </TableCell>
+                  <TableCell data-testid={`status-job-${job.id}`}>
+                    {getStatusBadge(job.status)}
+                  </TableCell>
+                  <TableCell className="text-muted-foreground" data-testid={`text-job-hours-${job.id}`}>
+                    {job.totalHours} hrs
+                  </TableCell>
+                  <TableCell>
+                    <Button
+                      onClick={() => toggleJobReport(job.id)}
+                      className="bg-primary text-white hover:bg-primary/90 transition-colors"
+                      size="sm"
+                      data-testid={`button-view-report-${job.id}`}
+                    >
+                      View Report
+                    </Button>
+                  </TableCell>
+                </TableRow>
               ))}
             </TableBody>
           </Table>
