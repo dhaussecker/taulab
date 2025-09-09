@@ -323,7 +323,9 @@ export default function EquipmentTable({ searchQuery, onViewEquipment }: Equipme
               {filteredEquipment.map((eq) => (
                 <TableRow 
                   key={eq.id} 
-                  className={getRowClassName(eq.status)}
+                  className={`${getRowClassName(eq.status)} cursor-pointer hover:bg-muted/50 transition-colors`}
+                  onClick={() => onViewEquipment?.(eq.id)}
+                  data-testid={`row-equipment-${eq.id}`}
                   data-testid={`row-equipment-${eq.id}`}
                 >
                   {visibleColumns.name && (
