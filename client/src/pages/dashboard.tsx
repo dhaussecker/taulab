@@ -54,7 +54,7 @@ export default function Dashboard() {
 
       {/* Job Report Sidebar */}
       {sidebarJobId && (
-        <div className="w-96 bg-white border-l border-border flex flex-col" data-testid="sidebar-job-report">
+        <div className="w-1/2 min-w-96 bg-white border-l border-border flex flex-col shadow-lg" data-testid="sidebar-job-report">
           <div className="p-4 border-b border-border flex items-center justify-between">
             <h3 className="font-semibold">Job Report</h3>
             <Button
