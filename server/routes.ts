@@ -24,6 +24,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.get("/api/equipment/:id", async (req, res) => {
+    try {
+      const equipment = await storage.getEquipmentWithMaintenance(req.params.id);
+      if (!equipment) {
+        return res.status(404).json({ error: "Equipment not found" });
+      }
+      res.json(equipment);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch equipment details" });
+    }
+  });
+
   // Jobs routes
   app.get("/api/jobs", async (req, res) => {
     try {

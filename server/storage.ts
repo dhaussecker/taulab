@@ -5,11 +5,14 @@ import {
   type JobWorker, 
   type JobEquipment,
   type JobWithDetails,
+  type MaintenanceRecord,
+  type EquipmentWithMaintenance,
   type InsertUser,
   type InsertEquipment,
   type InsertJob,
   type InsertJobWorker,
-  type InsertJobEquipment
+  type InsertJobEquipment,
+  type InsertMaintenanceRecord
 } from "@shared/schema";
 import { randomUUID } from "crypto";
 
@@ -22,7 +25,12 @@ export interface IStorage {
   // Equipment methods
   getAllEquipment(): Promise<Equipment[]>;
   getEquipment(id: string): Promise<Equipment | undefined>;
+  getEquipmentWithMaintenance(id: string): Promise<EquipmentWithMaintenance | undefined>;
   createEquipment(equipment: InsertEquipment): Promise<Equipment>;
+  
+  // Maintenance methods
+  getMaintenanceRecords(equipmentId: string): Promise<MaintenanceRecord[]>;
+  createMaintenanceRecord(record: InsertMaintenanceRecord): Promise<MaintenanceRecord>;
   
   // Job methods
   getAllJobs(): Promise<Job[]>;
@@ -45,6 +53,7 @@ export class MemStorage implements IStorage {
   private jobs: Map<string, Job> = new Map();
   private jobWorkers: Map<string, JobWorker> = new Map();
   private jobEquipment: Map<string, JobEquipment> = new Map();
+  private maintenanceRecords: Map<string, MaintenanceRecord> = new Map();
 
   constructor() {
     this.seedData();
@@ -172,6 +181,64 @@ export class MemStorage implements IStorage {
     ];
 
     jobEquipmentData.forEach(je => this.jobEquipment.set(je.id, je));
+
+    // Seed maintenance records
+    const maintenanceData: MaintenanceRecord[] = [
+      {
+        id: "m1",
+        equipmentId: "eq1",
+        date: "2024-03-20",
+        type: "routine",
+        description: "Hydraulic fluid change and filter replacement",
+        cost: 45000, // $450.00
+        performedBy: "Mike's Equipment Service",
+        nextMaintenanceDate: "2024-06-20",
+        pictures: ["https://example.com/maintenance1.jpg"],
+        notes: "Found minor hydraulic leak, sealed during maintenance",
+        createdAt: new Date()
+      },
+      {
+        id: "m2",
+        equipmentId: "eq1",
+        date: "2024-02-15",
+        type: "repair",
+        description: "Track chain replacement",
+        cost: 125000, // $1,250.00
+        performedBy: "CAT Authorized Service",
+        nextMaintenanceDate: null,
+        pictures: ["https://example.com/repair1.jpg", "https://example.com/repair2.jpg"],
+        notes: "Left track chain worn beyond acceptable limits. Replaced both chains for consistency.",
+        createdAt: new Date()
+      },
+      {
+        id: "m3",
+        equipmentId: "eq2",
+        date: "2024-03-10",
+        type: "inspection",
+        description: "Annual safety inspection",
+        cost: 15000, // $150.00
+        performedBy: "State Safety Inspector",
+        nextMaintenanceDate: "2025-03-10",
+        pictures: [],
+        notes: "All safety systems operational. Certificate renewed.",
+        createdAt: new Date()
+      },
+      {
+        id: "m4",
+        equipmentId: "eq3",
+        date: "2024-03-05",
+        type: "routine",
+        description: "Cable inspection and lubrication",
+        cost: 25000, // $250.00
+        performedBy: "Tower Crane Services",
+        nextMaintenanceDate: "2024-04-05",
+        pictures: ["https://example.com/crane_maintenance.jpg"],
+        notes: "Minor cable fraying noted on secondary line. Monitor closely.",
+        createdAt: new Date()
+      }
+    ];
+
+    maintenanceData.forEach(record => this.maintenanceRecords.set(record.id, record));
   }
 
   async getUser(id: string): Promise<User | undefined> {
@@ -230,7 +297,14 @@ export class MemStorage implements IStorage {
 
   async createJob(insertJob: InsertJob): Promise<Job> {
     const id = randomUUID();
-    const job: Job = { ...insertJob, id, createdAt: new Date() };
+    const job: Job = { 
+      ...insertJob, 
+      id, 
+      createdAt: new Date(),
+      endDate: insertJob.endDate || null,
+      expectedEndDate: insertJob.expectedEndDate || null,
+      notes: insertJob.notes || null
+    };
     this.jobs.set(id, job);
     return job;
   }
@@ -263,6 +337,46 @@ export class MemStorage implements IStorage {
     const equipment: JobEquipment = { ...insertEquipment, id, createdAt: new Date() };
     this.jobEquipment.set(id, equipment);
     return equipment;
+  }
+
+  async getEquipmentWithMaintenance(id: string): Promise<EquipmentWithMaintenance | undefined> {
+    const equipment = this.equipment.get(id);
+    if (!equipment) return undefined;
+
+    const maintenanceHistory = await this.getMaintenanceRecords(id);
+    
+    // Find next maintenance due date
+    const nextMaintenanceDue = maintenanceHistory
+      .filter(record => record.nextMaintenanceDate)
+      .map(record => record.nextMaintenanceDate!)
+      .sort()
+      .find(date => new Date(date) > new Date());
+
+    return {
+      ...equipment,
+      maintenanceHistory: maintenanceHistory.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()),
+      nextMaintenanceDue: nextMaintenanceDue || null
+    };
+  }
+
+  async getMaintenanceRecords(equipmentId: string): Promise<MaintenanceRecord[]> {
+    return Array.from(this.maintenanceRecords.values()).filter(record => record.equipmentId === equipmentId);
+  }
+
+  async createMaintenanceRecord(insertRecord: InsertMaintenanceRecord): Promise<MaintenanceRecord> {
+    const id = randomUUID();
+    const record: MaintenanceRecord = { 
+      ...insertRecord, 
+      id, 
+      createdAt: new Date(),
+      notes: insertRecord.notes || null,
+      cost: insertRecord.cost || null,
+      performedBy: insertRecord.performedBy || null,
+      nextMaintenanceDate: insertRecord.nextMaintenanceDate || null,
+      pictures: insertRecord.pictures || null
+    };
+    this.maintenanceRecords.set(id, record);
+    return record;
   }
 }
 

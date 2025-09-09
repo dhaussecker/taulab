@@ -87,8 +87,36 @@ export type InsertJob = z.infer<typeof insertJobSchema>;
 export type InsertJobWorker = z.infer<typeof insertJobWorkerSchema>;
 export type InsertJobEquipment = z.infer<typeof insertJobEquipmentSchema>;
 
+// Equipment maintenance record types
+export const maintenanceRecords = pgTable("maintenance_records", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  equipmentId: varchar("equipment_id").notNull().references(() => equipment.id),
+  date: text("date").notNull(),
+  type: text("type").notNull(), // 'routine', 'repair', 'inspection'
+  description: text("description").notNull(),
+  cost: integer("cost"), // Cost in cents
+  performedBy: text("performed_by"),
+  nextMaintenanceDate: text("next_maintenance_date"),
+  pictures: jsonb("pictures"), // Array of image URLs
+  notes: text("notes"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const insertMaintenanceRecordSchema = createInsertSchema(maintenanceRecords).omit({
+  id: true,
+  createdAt: true,
+});
+
+export type MaintenanceRecord = typeof maintenanceRecords.$inferSelect;
+export type InsertMaintenanceRecord = z.infer<typeof insertMaintenanceRecordSchema>;
+
 // Extended types for frontend
 export type JobWithDetails = Job & {
   workers: JobWorker[];
   equipment: (JobEquipment & { equipmentName: string })[];
+};
+
+export type EquipmentWithMaintenance = Equipment & {
+  maintenanceHistory: MaintenanceRecord[];
+  nextMaintenanceDue: string | null;
 };

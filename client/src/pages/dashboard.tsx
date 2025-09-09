@@ -4,6 +4,7 @@ import MapView from "@/components/dashboard/map-view";
 import EquipmentTable from "@/components/dashboard/equipment-table";
 import JobsTable from "@/components/dashboard/jobs-table";
 import JobReport from "@/components/dashboard/job-report";
+import EquipmentSidebar from "@/components/dashboard/equipment-sidebar";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Search, X } from "lucide-react";
@@ -12,13 +13,14 @@ export default function Dashboard() {
   const [activeTab, setActiveTab] = useState<'map' | 'equipment' | 'jobs'>('jobs');
   const [searchQuery, setSearchQuery] = useState('');
   const [sidebarJobId, setSidebarJobId] = useState<string | null>(null);
+  const [sidebarEquipmentId, setSidebarEquipmentId] = useState<string | null>(null);
 
   const renderContent = () => {
     switch (activeTab) {
       case 'map':
         return <MapView searchQuery={searchQuery} />;
       case 'equipment':
-        return <EquipmentTable searchQuery={searchQuery} />;
+        return <EquipmentTable searchQuery={searchQuery} onViewEquipment={setSidebarEquipmentId} />;
       case 'jobs':
         return <JobsTable searchQuery={searchQuery} onViewReport={setSidebarJobId} />;
       default:
@@ -70,6 +72,14 @@ export default function Dashboard() {
             <JobReport jobId={sidebarJobId} />
           </div>
         </div>
+      )}
+
+      {/* Equipment Sidebar */}
+      {sidebarEquipmentId && (
+        <EquipmentSidebar 
+          equipmentId={sidebarEquipmentId} 
+          onClose={() => setSidebarEquipmentId(null)} 
+        />
       )}
     </div>
   );

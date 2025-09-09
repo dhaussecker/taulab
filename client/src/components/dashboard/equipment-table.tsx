@@ -44,9 +44,10 @@ import { queryClient } from "@/lib/queryClient";
 
 interface EquipmentTableProps {
   searchQuery: string;
+  onViewEquipment?: (equipmentId: string) => void;
 }
 
-export default function EquipmentTable({ searchQuery }: EquipmentTableProps) {
+export default function EquipmentTable({ searchQuery, onViewEquipment }: EquipmentTableProps) {
   const [sortBy, setSortBy] = useState<'name' | 'location' | 'status' | 'hours'>('status');
   const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('asc');
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);

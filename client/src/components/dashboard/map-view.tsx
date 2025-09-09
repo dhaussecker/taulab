@@ -1,6 +1,41 @@
 import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet';
+import L from 'leaflet';
 import type { Equipment, Job } from "@shared/schema";
+
+// Fix for default markers in React Leaflet
+delete (L.Icon.Default.prototype as any)._getIconUrl;
+L.Icon.Default.mergeOptions({
+  iconRetinaUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-icon-2x.png',
+  iconUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-icon.png',
+  shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-shadow.png',
+});
+
+// Custom icons for different types
+const createEquipmentIcon = (status: string) => {
+  const color = status === 'operational' ? 'green' : 
+               status === 'close-maintenance' ? 'red' : 'orange';
+  
+  return new L.DivIcon({
+    html: `<div style="background-color: ${color}; border: 2px solid white; border-radius: 50%; width: 20px; height: 20px; box-shadow: 0 2px 4px rgba(0,0,0,0.3);"></div>`,
+    className: 'custom-equipment-marker',
+    iconSize: [20, 20],
+    iconAnchor: [10, 10],
+  });
+};
+
+const createJobIcon = (status: string) => {
+  const color = status === 'active' ? '#E5F45D' : 
+               status === 'delayed' ? '#DC6F3D' : '#gray';
+  
+  return new L.DivIcon({
+    html: `<div style="background-color: ${color}; border: 2px solid white; border-radius: 4px; width: 16px; height: 16px; box-shadow: 0 2px 4px rgba(0,0,0,0.3);"></div>`,
+    className: 'custom-job-marker',
+    iconSize: [16, 16],
+    iconAnchor: [8, 8],
+  });
+};
 
 interface MapViewProps {
   searchQuery: string;
@@ -35,47 +70,85 @@ export default function MapView({ searchQuery }: MapViewProps) {
     );
   }
 
+  // Mock coordinates for demonstration (in real app, this would come from the database)
+  const getCoordinates = (index: number, type: 'equipment' | 'job') => {
+    const baseCoords = [
+      [40.7128, -74.0060], // New York area
+      [40.7589, -73.9851], 
+      [40.6892, -74.0445],
+      [40.7831, -73.9712],
+      [40.7282, -73.7949],
+    ];
+    const coords = baseCoords[index % baseCoords.length];
+    // Add small random offset to spread them out
+    const offset = type === 'equipment' ? 0.002 : -0.002;
+    return [coords[0] + (offset * (Math.random() - 0.5)), coords[1] + (offset * (Math.random() - 0.5))] as [number, number];
+  };
+
   return (
     <Card data-testid="card-map">
       <CardHeader>
         <CardTitle>Equipment & Job Locations</CardTitle>
       </CardHeader>
       <CardContent>
-        <div className="h-96 rounded-lg border border-border overflow-hidden bg-gray-50 relative">
-          {/* Interactive Map Placeholder - will implement with working Leaflet soon */}
-          <div className="absolute inset-0 flex items-center justify-center">
-            <div className="text-center">
-              <div className="text-lg font-medium text-gray-600 mb-2">Interactive Map</div>
-              <div className="text-sm text-gray-500">
-                Showing {filteredEquipment.length} equipment items and {filteredJobs.length} jobs
-              </div>
-            </div>
-          </div>
-          
-          {/* Equipment and Job previews */}
-          <div className="absolute bottom-4 left-4 bg-white p-3 rounded-lg shadow-sm border max-w-xs" data-testid="map-summary">
-            <div className="space-y-2 text-sm">
-              <div className="font-medium">Locations Overview:</div>
-              {filteredEquipment.slice(0, 3).map((eq) => (
-                <div key={eq.id} className="flex items-center space-x-2">
-                  <div className={`w-2 h-2 rounded-full ${
-                    eq.status === 'operational' ? 'bg-green-500' :
-                    eq.status === 'close-maintenance' ? 'bg-red-500' : 'bg-yellow-500'
-                  }`}></div>
-                  <span className="truncate">{eq.name}</span>
-                </div>
-              ))}
-              {filteredJobs.slice(0, 2).map((job) => (
-                <div key={job.id} className="flex items-center space-x-2">
-                  <div className={`w-2 h-2 rounded-full ${
-                    job.status === 'active' ? 'bg-green-500' :
-                    job.status === 'delayed' ? 'bg-orange-500' : 'bg-gray-500'
-                  }`}></div>
-                  <span className="truncate">{job.name}</span>
-                </div>
-              ))}
-            </div>
-          </div>
+        <div className="h-96 rounded-lg border border-border overflow-hidden">
+          <MapContainer
+            center={[40.7128, -74.0060]}
+            zoom={12}
+            style={{ height: '100%', width: '100%' }}
+            data-testid="leaflet-map"
+          >
+            <TileLayer
+              url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+              attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+            />
+            
+            {/* Equipment markers */}
+            {filteredEquipment.map((eq, index) => (
+              <Marker
+                key={eq.id}
+                position={getCoordinates(index, 'equipment')}
+                icon={createEquipmentIcon(eq.status)}
+                data-testid={`marker-equipment-${eq.id}`}
+              >
+                <Popup>
+                  <div className="p-2">
+                    <h4 className="font-semibold">{eq.name}</h4>
+                    <p className="text-sm text-gray-600">{eq.location}</p>
+                    <p className="text-sm">
+                      <span className="font-medium">Status:</span> {eq.status}
+                    </p>
+                    <p className="text-sm">
+                      <span className="font-medium">Hours:</span> {eq.hours.toLocaleString()}
+                    </p>
+                  </div>
+                </Popup>
+              </Marker>
+            ))}
+
+            {/* Job markers */}
+            {filteredJobs.map((job, index) => (
+              <Marker
+                key={job.id}
+                position={getCoordinates(index, 'job')}
+                icon={createJobIcon(job.status)}
+                data-testid={`marker-job-${job.id}`}
+              >
+                <Popup>
+                  <div className="p-2">
+                    <h4 className="font-semibold">{job.name}</h4>
+                    <p className="text-sm text-gray-600">{job.location}</p>
+                    <p className="text-sm">
+                      <span className="font-medium">Status:</span> {job.status}
+                    </p>
+                    <p className="text-sm">
+                      <span className="font-medium">Total Hours:</span> {job.totalHours}
+                    </p>
+                  </div>
+                </Popup>
+              </Marker>
+            ))}
+          </MapContainer>
         </div>
       </CardContent>
     </Card>
