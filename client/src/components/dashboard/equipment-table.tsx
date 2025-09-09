@@ -1,14 +1,33 @@
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Checkbox } from "@/components/ui/checkbox";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuCheckboxItem,
   DropdownMenuTrigger,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
 } from "@/components/ui/dropdown-menu";
 import {
   Table,
@@ -18,20 +37,31 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { ArrowUpDown, Eye, Download } from "lucide-react";
+import { ArrowUpDown, Eye, Download, Plus } from "lucide-react";
 import type { Equipment } from "@shared/schema";
 import { cn } from "@/lib/utils";
+import { queryClient } from "@/lib/queryClient";
 
 interface EquipmentTableProps {
   searchQuery: string;
 }
 
 export default function EquipmentTable({ searchQuery }: EquipmentTableProps) {
+  const [sortBy, setSortBy] = useState<'name' | 'location' | 'status' | 'hours'>('status');
+  const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('asc');
+  const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
   const [visibleColumns, setVisibleColumns] = useState({
     name: true,
     location: true,
     status: true,
     hours: true,
+  });
+
+  const [newEquipment, setNewEquipment] = useState({
+    name: '',
+    location: '',
+    status: 'operational' as const,
+    hours: 0
   });
 
   const { data: equipment = [], isLoading } = useQuery<Equipment[]>({
@@ -44,13 +74,52 @@ export default function EquipmentTable({ searchQuery }: EquipmentTableProps) {
     eq.location.toLowerCase().includes(searchQuery.toLowerCase()) ||
     eq.status.toLowerCase().includes(searchQuery.toLowerCase())
   ).sort((a, b) => {
-    // Sort by status priority: close-maintenance (red) > near-maintenance (yellow) > operational
-    const statusPriority = {
-      'close-maintenance': 0,
-      'near-maintenance': 1,
-      'operational': 2
-    };
-    return statusPriority[a.status as keyof typeof statusPriority] - statusPriority[b.status as keyof typeof statusPriority];
+    let comparison = 0;
+    switch (sortBy) {
+      case 'name':
+        comparison = a.name.localeCompare(b.name);
+        break;
+      case 'location':
+        comparison = a.location.localeCompare(b.location);
+        break;
+      case 'status':
+        // Default status priority: close-maintenance > near-maintenance > operational
+        const statusPriority = {
+          'close-maintenance': 0,
+          'near-maintenance': 1,
+          'operational': 2
+        };
+        comparison = statusPriority[a.status as keyof typeof statusPriority] - statusPriority[b.status as keyof typeof statusPriority];
+        break;
+      case 'hours':
+        comparison = a.hours - b.hours;
+        break;
+      default:
+        comparison = 0;
+    }
+    return sortOrder === 'asc' ? comparison : -comparison;
+  });
+
+  const addEquipmentMutation = useMutation({
+    mutationFn: async (equipmentData: typeof newEquipment) => {
+      const response = await fetch('/api/equipment', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(equipmentData),
+      });
+      if (!response.ok) throw new Error('Failed to add equipment');
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/equipment'] });
+      setIsAddDialogOpen(false);
+      setNewEquipment({
+        name: '',
+        location: '',
+        status: 'operational',
+        hours: 0
+      });
+    },
   });
 
   const handleExport = async () => {
@@ -105,9 +174,100 @@ export default function EquipmentTable({ searchQuery }: EquipmentTableProps) {
       <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-6">
         <CardTitle>Equipment</CardTitle>
         <div className="flex items-center space-x-2">
-          <Button variant="ghost" size="icon" className="hover-chartreuse" data-testid="button-sort">
-            <ArrowUpDown className="w-5 h-5" />
-          </Button>
+          <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>
+            <DialogTrigger asChild>
+              <Button className="bg-chartreuse text-accent-foreground hover:bg-chartreuse/80" data-testid="button-add-equipment">
+                <Plus className="w-4 h-4 mr-2" />
+                Add Equipment
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="sm:max-w-[425px]">
+              <DialogHeader>
+                <DialogTitle>Add New Equipment</DialogTitle>
+                <DialogDescription>
+                  Register new equipment for tracking and maintenance.
+                </DialogDescription>
+              </DialogHeader>
+              <div className="grid gap-4 py-4">
+                <div className="grid grid-cols-4 items-center gap-4">
+                  <Label htmlFor="equipment-name" className="text-right">Name</Label>
+                  <Input
+                    id="equipment-name"
+                    value={newEquipment.name}
+                    onChange={(e) => setNewEquipment(prev => ({ ...prev, name: e.target.value }))}
+                    className="col-span-3"
+                    placeholder="Equipment name"
+                  />
+                </div>
+                <div className="grid grid-cols-4 items-center gap-4">
+                  <Label htmlFor="equipment-location" className="text-right">Location</Label>
+                  <Input
+                    id="equipment-location"
+                    value={newEquipment.location}
+                    onChange={(e) => setNewEquipment(prev => ({ ...prev, location: e.target.value }))}
+                    className="col-span-3"
+                    placeholder="Equipment location"
+                  />
+                </div>
+                <div className="grid grid-cols-4 items-center gap-4">
+                  <Label htmlFor="equipment-status" className="text-right">Status</Label>
+                  <Select value={newEquipment.status} onValueChange={(value: any) => setNewEquipment(prev => ({ ...prev, status: value }))}>
+                    <SelectTrigger className="col-span-3">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="operational">Operational</SelectItem>
+                      <SelectItem value="near-maintenance">Near Maintenance</SelectItem>
+                      <SelectItem value="close-maintenance">Close to Maintenance</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="grid grid-cols-4 items-center gap-4">
+                  <Label htmlFor="equipment-hours" className="text-right">Hours</Label>
+                  <Input
+                    id="equipment-hours"
+                    type="number"
+                    value={newEquipment.hours}
+                    onChange={(e) => setNewEquipment(prev => ({ ...prev, hours: Number(e.target.value) }))}
+                    className="col-span-3"
+                    placeholder="0"
+                  />
+                </div>
+              </div>
+              <DialogFooter>
+                <Button
+                  onClick={() => addEquipmentMutation.mutate(newEquipment)}
+                  disabled={addEquipmentMutation.isPending || !newEquipment.name || !newEquipment.location}
+                  className="bg-chartreuse text-accent-foreground hover:bg-chartreuse/80"
+                >
+                  {addEquipmentMutation.isPending ? 'Adding...' : 'Add Equipment'}
+                </Button>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
+
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="ghost" size="icon" className="hover-chartreuse" data-testid="button-sort">
+                <ArrowUpDown className="w-5 h-5" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <div className="px-2 py-1.5 text-sm font-medium">Sort by:</div>
+              <DropdownMenuRadioGroup value={sortBy} onValueChange={(value: any) => setSortBy(value)}>
+                <DropdownMenuRadioItem value="name">Name</DropdownMenuRadioItem>
+                <DropdownMenuRadioItem value="location">Location</DropdownMenuRadioItem>
+                <DropdownMenuRadioItem value="status">Status (Priority)</DropdownMenuRadioItem>
+                <DropdownMenuRadioItem value="hours">Hours</DropdownMenuRadioItem>
+              </DropdownMenuRadioGroup>
+              <div className="px-2 py-1.5 text-sm font-medium">Order:</div>
+              <DropdownMenuRadioGroup value={sortOrder} onValueChange={(value: any) => setSortOrder(value)}>
+                <DropdownMenuRadioItem value="asc">Ascending</DropdownMenuRadioItem>
+                <DropdownMenuRadioItem value="desc">Descending</DropdownMenuRadioItem>
+              </DropdownMenuRadioGroup>
+            </DropdownMenuContent>
+          </DropdownMenu>
+          
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="ghost" size="icon" className="hover-chartreuse" data-testid="button-view-fields">

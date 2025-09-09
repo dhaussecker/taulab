@@ -1,14 +1,35 @@
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuCheckboxItem,
   DropdownMenuTrigger,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
 } from "@/components/ui/dropdown-menu";
 import {
   Table,
@@ -18,9 +39,10 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { ArrowUpDown, Eye, Download } from "lucide-react";
+import { ArrowUpDown, Eye, Download, Plus } from "lucide-react";
 import type { Job } from "@shared/schema";
 import { cn } from "@/lib/utils";
+import { queryClient } from "@/lib/queryClient";
 
 interface JobsTableProps {
   searchQuery: string;
@@ -29,12 +51,25 @@ interface JobsTableProps {
 
 export default function JobsTable({ searchQuery, onViewReport }: JobsTableProps) {
   const [activeJobTab, setActiveJobTab] = useState('all');
+  const [sortBy, setSortBy] = useState<'name' | 'location' | 'status' | 'totalHours'>('name');
+  const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('asc');
+  const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
   const [visibleColumns, setVisibleColumns] = useState({
     name: true,
     location: true,
     status: true,
     totalHours: true,
     actions: true,
+  });
+
+  const [newJob, setNewJob] = useState({
+    name: '',
+    location: '',
+    status: 'active' as const,
+    totalHours: 0,
+    startDate: '',
+    expectedEndDate: '',
+    notes: ''
   });
 
   const { data: jobs = [], isLoading } = useQuery<Job[]>({
@@ -51,6 +86,50 @@ export default function JobsTable({ searchQuery, onViewReport }: JobsTableProps)
       (activeJobTab === 'completed' && job.status === 'complete');
 
     return matchesSearch && matchesTab;
+  }).sort((a, b) => {
+    let comparison = 0;
+    switch (sortBy) {
+      case 'name':
+        comparison = a.name.localeCompare(b.name);
+        break;
+      case 'location':
+        comparison = a.location.localeCompare(b.location);
+        break;
+      case 'status':
+        comparison = a.status.localeCompare(b.status);
+        break;
+      case 'totalHours':
+        comparison = a.totalHours - b.totalHours;
+        break;
+      default:
+        comparison = 0;
+    }
+    return sortOrder === 'asc' ? comparison : -comparison;
+  });
+
+  const addJobMutation = useMutation({
+    mutationFn: async (jobData: typeof newJob) => {
+      const response = await fetch('/api/jobs', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(jobData),
+      });
+      if (!response.ok) throw new Error('Failed to add job');
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/jobs'] });
+      setIsAddDialogOpen(false);
+      setNewJob({
+        name: '',
+        location: '',
+        status: 'active',
+        totalHours: 0,
+        startDate: '',
+        expectedEndDate: '',
+        notes: ''
+      });
+    },
   });
 
   const handleExport = async () => {
@@ -108,9 +187,130 @@ export default function JobsTable({ searchQuery, onViewReport }: JobsTableProps)
         <div className="flex items-center justify-between mb-4">
           <CardTitle>Jobs</CardTitle>
           <div className="flex items-center space-x-2">
-            <Button variant="ghost" size="icon" className="hover-chartreuse" data-testid="button-sort-jobs">
-              <ArrowUpDown className="w-5 h-5" />
-            </Button>
+            <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>
+              <DialogTrigger asChild>
+                <Button className="bg-chartreuse text-accent-foreground hover:bg-chartreuse/80" data-testid="button-add-job">
+                  <Plus className="w-4 h-4 mr-2" />
+                  Add Job
+                </Button>
+              </DialogTrigger>
+              <DialogContent className="sm:max-w-[425px]">
+                <DialogHeader>
+                  <DialogTitle>Add New Job</DialogTitle>
+                  <DialogDescription>
+                    Create a new job entry for tracking and management.
+                  </DialogDescription>
+                </DialogHeader>
+                <div className="grid gap-4 py-4">
+                  <div className="grid grid-cols-4 items-center gap-4">
+                    <Label htmlFor="job-name" className="text-right">Name</Label>
+                    <Input
+                      id="job-name"
+                      value={newJob.name}
+                      onChange={(e) => setNewJob(prev => ({ ...prev, name: e.target.value }))}
+                      className="col-span-3"
+                      placeholder="Job name"
+                    />
+                  </div>
+                  <div className="grid grid-cols-4 items-center gap-4">
+                    <Label htmlFor="job-location" className="text-right">Location</Label>
+                    <Input
+                      id="job-location"
+                      value={newJob.location}
+                      onChange={(e) => setNewJob(prev => ({ ...prev, location: e.target.value }))}
+                      className="col-span-3"
+                      placeholder="Job location"
+                    />
+                  </div>
+                  <div className="grid grid-cols-4 items-center gap-4">
+                    <Label htmlFor="job-status" className="text-right">Status</Label>
+                    <Select value={newJob.status} onValueChange={(value: any) => setNewJob(prev => ({ ...prev, status: value }))}>
+                      <SelectTrigger className="col-span-3">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="active">Active</SelectItem>
+                        <SelectItem value="complete">Complete</SelectItem>
+                        <SelectItem value="delayed">Delayed</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="grid grid-cols-4 items-center gap-4">
+                    <Label htmlFor="job-hours" className="text-right">Total Hours</Label>
+                    <Input
+                      id="job-hours"
+                      type="number"
+                      value={newJob.totalHours}
+                      onChange={(e) => setNewJob(prev => ({ ...prev, totalHours: Number(e.target.value) }))}
+                      className="col-span-3"
+                      placeholder="0"
+                    />
+                  </div>
+                  <div className="grid grid-cols-4 items-center gap-4">
+                    <Label htmlFor="job-start-date" className="text-right">Start Date</Label>
+                    <Input
+                      id="job-start-date"
+                      type="date"
+                      value={newJob.startDate}
+                      onChange={(e) => setNewJob(prev => ({ ...prev, startDate: e.target.value }))}
+                      className="col-span-3"
+                    />
+                  </div>
+                  <div className="grid grid-cols-4 items-center gap-4">
+                    <Label htmlFor="job-end-date" className="text-right">Expected End</Label>
+                    <Input
+                      id="job-end-date"
+                      type="date"
+                      value={newJob.expectedEndDate}
+                      onChange={(e) => setNewJob(prev => ({ ...prev, expectedEndDate: e.target.value }))}
+                      className="col-span-3"
+                    />
+                  </div>
+                  <div className="grid grid-cols-4 items-center gap-4">
+                    <Label htmlFor="job-notes" className="text-right">Notes</Label>
+                    <Textarea
+                      id="job-notes"
+                      value={newJob.notes}
+                      onChange={(e) => setNewJob(prev => ({ ...prev, notes: e.target.value }))}
+                      className="col-span-3"
+                      placeholder="Job notes and details"
+                    />
+                  </div>
+                </div>
+                <DialogFooter>
+                  <Button
+                    onClick={() => addJobMutation.mutate(newJob)}
+                    disabled={addJobMutation.isPending || !newJob.name || !newJob.location}
+                    className="bg-chartreuse text-accent-foreground hover:bg-chartreuse/80"
+                  >
+                    {addJobMutation.isPending ? 'Adding...' : 'Add Job'}
+                  </Button>
+                </DialogFooter>
+              </DialogContent>
+            </Dialog>
+            
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="ghost" size="icon" className="hover-chartreuse" data-testid="button-sort-jobs">
+                  <ArrowUpDown className="w-5 h-5" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <div className="px-2 py-1.5 text-sm font-medium">Sort by:</div>
+                <DropdownMenuRadioGroup value={sortBy} onValueChange={(value: any) => setSortBy(value)}>
+                  <DropdownMenuRadioItem value="name">Name</DropdownMenuRadioItem>
+                  <DropdownMenuRadioItem value="location">Location</DropdownMenuRadioItem>
+                  <DropdownMenuRadioItem value="status">Status</DropdownMenuRadioItem>
+                  <DropdownMenuRadioItem value="totalHours">Total Hours</DropdownMenuRadioItem>
+                </DropdownMenuRadioGroup>
+                <div className="px-2 py-1.5 text-sm font-medium">Order:</div>
+                <DropdownMenuRadioGroup value={sortOrder} onValueChange={(value: any) => setSortOrder(value)}>
+                  <DropdownMenuRadioItem value="asc">Ascending</DropdownMenuRadioItem>
+                  <DropdownMenuRadioItem value="desc">Descending</DropdownMenuRadioItem>
+                </DropdownMenuRadioGroup>
+              </DropdownMenuContent>
+            </DropdownMenu>
+            
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button variant="ghost" size="icon" className="hover-chartreuse" data-testid="button-view-fields-jobs">
