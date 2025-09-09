@@ -1,7 +1,15 @@
+import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Checkbox } from "@/components/ui/checkbox";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuCheckboxItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import {
   Table,
   TableBody,
@@ -19,6 +27,13 @@ interface EquipmentTableProps {
 }
 
 export default function EquipmentTable({ searchQuery }: EquipmentTableProps) {
+  const [visibleColumns, setVisibleColumns] = useState({
+    name: true,
+    location: true,
+    status: true,
+    hours: true,
+  });
+
   const { data: equipment = [], isLoading } = useQuery<Equipment[]>({
     queryKey: ["/api/equipment"],
   });
@@ -93,9 +108,39 @@ export default function EquipmentTable({ searchQuery }: EquipmentTableProps) {
           <Button variant="ghost" size="icon" className="hover-chartreuse" data-testid="button-sort">
             <ArrowUpDown className="w-5 h-5" />
           </Button>
-          <Button variant="ghost" size="icon" className="hover-chartreuse" data-testid="button-view-fields">
-            <Eye className="w-5 h-5" />
-          </Button>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="ghost" size="icon" className="hover-chartreuse" data-testid="button-view-fields">
+                <Eye className="w-5 h-5" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuCheckboxItem
+                checked={visibleColumns.name}
+                onCheckedChange={(checked) => setVisibleColumns(prev => ({ ...prev, name: checked }))}
+              >
+                Name
+              </DropdownMenuCheckboxItem>
+              <DropdownMenuCheckboxItem
+                checked={visibleColumns.location}
+                onCheckedChange={(checked) => setVisibleColumns(prev => ({ ...prev, location: checked }))}
+              >
+                Location
+              </DropdownMenuCheckboxItem>
+              <DropdownMenuCheckboxItem
+                checked={visibleColumns.status}
+                onCheckedChange={(checked) => setVisibleColumns(prev => ({ ...prev, status: checked }))}
+              >
+                Status
+              </DropdownMenuCheckboxItem>
+              <DropdownMenuCheckboxItem
+                checked={visibleColumns.hours}
+                onCheckedChange={(checked) => setVisibleColumns(prev => ({ ...prev, hours: checked }))}
+              >
+                Hours
+              </DropdownMenuCheckboxItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
           <Button variant="ghost" size="icon" className="hover-chartreuse" onClick={handleExport} data-testid="button-export">
             <Download className="w-5 h-5" />
           </Button>
@@ -107,10 +152,10 @@ export default function EquipmentTable({ searchQuery }: EquipmentTableProps) {
           <Table className="professional-table">
             <TableHeader>
               <TableRow>
-                <TableHead>Name</TableHead>
-                <TableHead>Location</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead>Hours</TableHead>
+                {visibleColumns.name && <TableHead>Name</TableHead>}
+                {visibleColumns.location && <TableHead>Location</TableHead>}
+                {visibleColumns.status && <TableHead>Status</TableHead>}
+                {visibleColumns.hours && <TableHead>Hours</TableHead>}
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -120,18 +165,26 @@ export default function EquipmentTable({ searchQuery }: EquipmentTableProps) {
                   className={getRowClassName(eq.status)}
                   data-testid={`row-equipment-${eq.id}`}
                 >
-                  <TableCell className="font-medium" data-testid={`text-equipment-name-${eq.id}`}>
-                    {eq.name}
-                  </TableCell>
-                  <TableCell className="text-muted-foreground" data-testid={`text-equipment-location-${eq.id}`}>
-                    {eq.location}
-                  </TableCell>
-                  <TableCell data-testid={`status-equipment-${eq.id}`}>
-                    {getStatusBadge(eq.status)}
-                  </TableCell>
-                  <TableCell className="text-muted-foreground" data-testid={`text-equipment-hours-${eq.id}`}>
-                    {eq.hours.toLocaleString()} hrs
-                  </TableCell>
+                  {visibleColumns.name && (
+                    <TableCell className="font-medium" data-testid={`text-equipment-name-${eq.id}`}>
+                      {eq.name}
+                    </TableCell>
+                  )}
+                  {visibleColumns.location && (
+                    <TableCell className="text-muted-foreground" data-testid={`text-equipment-location-${eq.id}`}>
+                      {eq.location}
+                    </TableCell>
+                  )}
+                  {visibleColumns.status && (
+                    <TableCell data-testid={`status-equipment-${eq.id}`}>
+                      {getStatusBadge(eq.status)}
+                    </TableCell>
+                  )}
+                  {visibleColumns.hours && (
+                    <TableCell className="text-muted-foreground" data-testid={`text-equipment-hours-${eq.id}`}>
+                      {eq.hours.toLocaleString()} hrs
+                    </TableCell>
+                  )}
                 </TableRow>
               ))}
             </TableBody>
