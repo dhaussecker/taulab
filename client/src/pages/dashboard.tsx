@@ -3,12 +3,15 @@ import Sidebar from "@/components/dashboard/sidebar";
 import MapView from "@/components/dashboard/map-view";
 import EquipmentTable from "@/components/dashboard/equipment-table";
 import JobsTable from "@/components/dashboard/jobs-table";
+import JobReport from "@/components/dashboard/job-report";
 import { Input } from "@/components/ui/input";
-import { Search } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Search, X } from "lucide-react";
 
 export default function Dashboard() {
   const [activeTab, setActiveTab] = useState<'map' | 'equipment' | 'jobs'>('jobs');
   const [searchQuery, setSearchQuery] = useState('');
+  const [sidebarJobId, setSidebarJobId] = useState<string | null>(null);
 
   const renderContent = () => {
     switch (activeTab) {
@@ -17,9 +20,9 @@ export default function Dashboard() {
       case 'equipment':
         return <EquipmentTable searchQuery={searchQuery} />;
       case 'jobs':
-        return <JobsTable searchQuery={searchQuery} />;
+        return <JobsTable searchQuery={searchQuery} onViewReport={setSidebarJobId} />;
       default:
-        return <JobsTable searchQuery={searchQuery} />;
+        return <JobsTable searchQuery={searchQuery} onViewReport={setSidebarJobId} />;
     }
   };
 
@@ -48,6 +51,26 @@ export default function Dashboard() {
           {renderContent()}
         </div>
       </div>
+
+      {/* Job Report Sidebar */}
+      {sidebarJobId && (
+        <div className="w-96 bg-white border-l border-border flex flex-col" data-testid="sidebar-job-report">
+          <div className="p-4 border-b border-border flex items-center justify-between">
+            <h3 className="font-semibold">Job Report</h3>
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => setSidebarJobId(null)}
+              data-testid="button-close-sidebar"
+            >
+              <X className="w-4 h-4" />
+            </Button>
+          </div>
+          <div className="flex-1 overflow-auto">
+            <JobReport jobId={sidebarJobId} />
+          </div>
+        </div>
+      )}
     </div>
   );
 }

@@ -41,7 +41,7 @@ export default function MapView({ searchQuery }: MapViewProps) {
         <CardTitle>Equipment & Job Locations</CardTitle>
       </CardHeader>
       <CardContent>
-        <div className="map-container h-96 p-4 relative rounded-lg">
+        <div className="map-container h-96 p-4 relative rounded-lg border border-border">
           {/* Equipment dots */}
           {filteredEquipment.map((eq, index) => {
             const positions = [

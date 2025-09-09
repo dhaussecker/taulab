@@ -15,14 +15,13 @@ import {
 import { ArrowUpDown, Eye, Download } from "lucide-react";
 import type { Job } from "@shared/schema";
 import { cn } from "@/lib/utils";
-import JobReport from "./job-report";
 
 interface JobsTableProps {
   searchQuery: string;
+  onViewReport: (jobId: string) => void;
 }
 
-export default function JobsTable({ searchQuery }: JobsTableProps) {
-  const [expandedJobId, setExpandedJobId] = useState<string | null>(null);
+export default function JobsTable({ searchQuery, onViewReport }: JobsTableProps) {
   const [activeJobTab, setActiveJobTab] = useState('all');
 
   const { data: jobs = [], isLoading } = useQuery<Job[]>({
@@ -58,9 +57,6 @@ export default function JobsTable({ searchQuery }: JobsTableProps) {
     }
   };
 
-  const toggleJobReport = (jobId: string) => {
-    setExpandedJobId(expandedJobId === jobId ? null : jobId);
-  };
 
   const getStatusBadge = (status: string) => {
     const variants = {
@@ -157,7 +153,7 @@ export default function JobsTable({ searchQuery }: JobsTableProps) {
                   </TableCell>
                   <TableCell>
                     <Button
-                      onClick={() => toggleJobReport(job.id)}
+                      onClick={() => onViewReport(job.id)}
                       className="bg-primary text-white hover:bg-primary/90 transition-colors"
                       size="sm"
                       data-testid={`button-view-report-${job.id}`}
