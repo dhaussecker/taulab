@@ -5,7 +5,8 @@ import {
   insertJobSchema, 
   insertEquipmentSchema,
   insertCustomColumnSchema,
-  insertCustomColumnDataSchema
+  insertCustomColumnDataSchema,
+  insertCustomViewSchema
 } from "@shared/schema";
 
 export async function registerRoutes(app: Express): Promise<Server> {
@@ -204,6 +205,52 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(201).json(data);
     } catch (error) {
       res.status(400).json({ error: "Invalid custom column data" });
+    }
+  });
+
+  // Custom view routes
+  app.get("/api/custom-views/:tableType", async (req, res) => {
+    try {
+      const tableType = req.params.tableType as 'equipment' | 'jobs';
+      if (!['equipment', 'jobs'].includes(tableType)) {
+        return res.status(400).json({ error: "Invalid table type" });
+      }
+      
+      const views = await storage.getCustomViews(tableType);
+      res.json(views);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch custom views" });
+    }
+  });
+
+  app.post("/api/custom-views", async (req, res) => {
+    try {
+      const validatedData = insertCustomViewSchema.parse(req.body);
+      const view = await storage.createCustomView(validatedData);
+      res.status(201).json(view);
+    } catch (error) {
+      res.status(400).json({ error: "Invalid custom view data" });
+    }
+  });
+
+  app.put("/api/custom-views/:id", async (req, res) => {
+    try {
+      const { id } = req.params;
+      const updates = req.body;
+      const view = await storage.updateCustomView(id, updates);
+      res.json(view);
+    } catch (error) {
+      res.status(400).json({ error: "Failed to update custom view" });
+    }
+  });
+
+  app.delete("/api/custom-views/:id", async (req, res) => {
+    try {
+      const { id } = req.params;
+      await storage.deleteCustomView(id);
+      res.status(204).send();
+    } catch (error) {
+      res.status(400).json({ error: "Failed to delete custom view" });
     }
   });
 
