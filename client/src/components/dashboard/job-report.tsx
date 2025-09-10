@@ -186,11 +186,10 @@ export default function JobReport({ jobId }: JobReportProps) {
         )}
 
         {/* Equipment Section */}
-        {job.equipment && job.equipment.length > 0 && (
-          <div>
-            <div className="flex items-center justify-between mb-3">
-              <h4 className="font-semibold" data-testid={`text-equipment-title-${jobId}`}>
-                Equipment ({job.equipment.length})
+        <div>
+          <div className="flex items-center justify-between mb-3">
+            <h4 className="font-semibold" data-testid={`text-equipment-title-${jobId}`}>
+              Equipment Debug: {job ? `Has job data, equipment: ${job.equipment ? job.equipment.length : 'undefined'}` : 'No job data'}
               </h4>
             </div>
             <div className="bg-white dark:bg-gray-900 rounded-lg border border-border overflow-hidden">
@@ -228,7 +227,6 @@ export default function JobReport({ jobId }: JobReportProps) {
               </Table>
             </div>
           </div>
-        )}
 
         {/* Export Button */}
         <div className="flex justify-end">
