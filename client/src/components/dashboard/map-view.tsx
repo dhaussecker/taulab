@@ -70,18 +70,20 @@ export default function MapView({ searchQuery }: MapViewProps) {
     );
   }
 
-  // Mock coordinates for demonstration (in real app, this would come from the database)
+  // Mock coordinates for Saskatoon area (in real app, this would come from the database)
   const getCoordinates = (index: number, type: 'equipment' | 'job') => {
     const baseCoords = [
-      [40.7128, -74.0060], // New York area
-      [40.7589, -73.9851], 
-      [40.6892, -74.0445],
-      [40.7831, -73.9712],
-      [40.7282, -73.7949],
+      [52.1332, -106.6700], // Saskatoon downtown
+      [52.1579, -106.6702], // North Industrial
+      [52.1178, -106.6297], // East Industrial
+      [52.1089, -106.7234], // South Industrial
+      [52.1456, -106.6234], // Sutherland Industrial
+      [52.0987, -106.6456], // Blairmore
+      [52.1567, -106.7123], // Silverwood Heights
     ];
     const coords = baseCoords[index % baseCoords.length];
     // Add small random offset to spread them out
-    const offset = type === 'equipment' ? 0.002 : -0.002;
+    const offset = type === 'equipment' ? 0.003 : -0.003;
     return [coords[0] + (offset * (Math.random() - 0.5)), coords[1] + (offset * (Math.random() - 0.5))] as [number, number];
   };
 
@@ -93,8 +95,8 @@ export default function MapView({ searchQuery }: MapViewProps) {
       <CardContent>
         <div className="h-96 rounded-lg border border-border overflow-hidden">
           <MapContainer
-            center={[40.7128, -74.0060]}
-            zoom={12}
+            center={[52.1332, -106.6700]}
+            zoom={11}
             style={{ height: '100%', width: '100%' }}
             data-testid="leaflet-map"
           >

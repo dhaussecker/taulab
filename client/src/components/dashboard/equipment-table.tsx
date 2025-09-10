@@ -326,7 +326,6 @@ export default function EquipmentTable({ searchQuery, onViewEquipment }: Equipme
                   className={`${getRowClassName(eq.status)} cursor-pointer hover:bg-muted/50 transition-colors`}
                   onClick={() => onViewEquipment?.(eq.id)}
                   data-testid={`row-equipment-${eq.id}`}
-                  data-testid={`row-equipment-${eq.id}`}
                 >
                   {visibleColumns.name && (
                     <TableCell className="font-medium" data-testid={`text-equipment-name-${eq.id}`}>

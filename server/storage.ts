@@ -65,7 +65,7 @@ export class MemStorage implements IStorage {
       {
         id: "eq1",
         name: "Excavator CAT 320",
-        location: "Site Alpha - Zone 3",
+        location: "Downtown Construction - 2nd Ave",
         status: "close-maintenance",
         hours: 1847,
         createdAt: new Date()
@@ -73,7 +73,7 @@ export class MemStorage implements IStorage {
       {
         id: "eq2",
         name: "Drill Rig DR-40",
-        location: "Site Beta - Zone 1", 
+        location: "North Industrial - Millar Ave", 
         status: "operational",
         hours: 923,
         createdAt: new Date()
@@ -81,7 +81,7 @@ export class MemStorage implements IStorage {
       {
         id: "eq3",
         name: "Crane TC-6013",
-        location: "Site Gamma - Zone 2",
+        location: "University Bridge Project",
         status: "near-maintenance",
         hours: 1654,
         createdAt: new Date()
@@ -89,7 +89,7 @@ export class MemStorage implements IStorage {
       {
         id: "eq4",
         name: "Loader WL-544",
-        location: "Site Delta - Zone 4",
+        location: "Sutherland Industrial Park",
         status: "operational",
         hours: 756,
         createdAt: new Date()
@@ -97,9 +97,49 @@ export class MemStorage implements IStorage {
       {
         id: "eq5",
         name: "Compactor CC-24",
-        location: "Site Alpha - Zone 1",
+        location: "Circle Drive Construction",
         status: "operational",
         hours: 412,
+        createdAt: new Date()
+      },
+      {
+        id: "eq6",
+        name: "Bulldozer CAT D6T",
+        location: "Airport Road Extension",
+        status: "operational",
+        hours: 2341,
+        createdAt: new Date()
+      },
+      {
+        id: "eq7",
+        name: "Grader 120M",
+        location: "Highway 11 Maintenance",
+        status: "near-maintenance",
+        hours: 3456,
+        createdAt: new Date()
+      },
+      {
+        id: "eq8",
+        name: "Paver P385A",
+        location: "Residential Development - Willowgrove",
+        status: "operational",
+        hours: 892,
+        createdAt: new Date()
+      },
+      {
+        id: "eq9",
+        name: "Concrete Mixer CM4000",
+        location: "Innovation Place Expansion",
+        status: "close-maintenance",
+        hours: 1998,
+        createdAt: new Date()
+      },
+      {
+        id: "eq10",
+        name: "Dump Truck DT-450",
+        location: "Landfill Operations",
+        status: "operational",
+        hours: 4567,
         createdAt: new Date()
       }
     ];
@@ -111,31 +151,31 @@ export class MemStorage implements IStorage {
       {
         id: "job1",
         name: "Foundation Excavation",
-        location: "Site Alpha - Building A",
+        location: "Downtown Office Complex - 2nd Ave",
         status: "active",
         totalHours: 156,
         startDate: "2024-03-15",
         expectedEndDate: "2024-04-02",
         endDate: null,
-        notes: "Foundation work for new laboratory building. Requires precision excavation to 3.2m depth.",
+        notes: "Foundation work for new 12-story office building. Requires precision excavation to 4.5m depth.",
         createdAt: new Date()
       },
       {
         id: "job2",
         name: "Concrete Pouring",
-        location: "Site Beta - Phase 2",
+        location: "University Bridge Expansion",
         status: "delayed",
         totalHours: 89,
         startDate: "2024-03-20",
         expectedEndDate: "2024-03-28",
         endDate: null,
-        notes: "Delayed due to weather conditions. Concrete supplier shortage.",
+        notes: "Delayed due to weather conditions and concrete supplier shortage.",
         createdAt: new Date()
       },
       {
         id: "job3",
         name: "Site Preparation",
-        location: "Site Gamma - Zone 1",
+        location: "Innovation Place Expansion",
         status: "complete",
         totalHours: 324,
         startDate: "2024-02-01",
@@ -147,13 +187,85 @@ export class MemStorage implements IStorage {
       {
         id: "job4",
         name: "Steel Installation",
-        location: "Site Delta - Building B",
+        location: "Residential Development - Willowgrove",
         status: "active",
         totalHours: 67,
         startDate: "2024-03-25",
         expectedEndDate: "2024-04-15",
         endDate: null,
-        notes: "Structural steel installation for laboratory equipment mounting.",
+        notes: "Structural steel installation for multi-family residential complex.",
+        createdAt: new Date()
+      },
+      {
+        id: "job5",
+        name: "Road Resurfacing",
+        location: "Circle Drive South",
+        status: "active",
+        totalHours: 245,
+        startDate: "2024-04-01",
+        expectedEndDate: "2024-04-20",
+        endDate: null,
+        notes: "Major road resurfacing project. Working nights to minimize traffic disruption.",
+        createdAt: new Date()
+      },
+      {
+        id: "job6",
+        name: "Airport Runway Extension",
+        location: "Saskatoon Airport",
+        status: "active",
+        totalHours: 1034,
+        startDate: "2024-02-15",
+        expectedEndDate: "2024-06-30",
+        endDate: null,
+        notes: "Major runway extension project to accommodate larger aircraft.",
+        createdAt: new Date()
+      },
+      {
+        id: "job7",
+        name: "Water Main Replacement",
+        location: "Broadway Avenue",
+        status: "delayed",
+        totalHours: 178,
+        startDate: "2024-03-10",
+        expectedEndDate: "2024-04-05",
+        endDate: null,
+        notes: "Delayed due to unexpected heritage pipe discoveries requiring specialized removal.",
+        createdAt: new Date()
+      },
+      {
+        id: "job8",
+        name: "Parking Lot Construction",
+        location: "Midtown Plaza Extension",
+        status: "complete",
+        totalHours: 98,
+        startDate: "2024-02-20",
+        expectedEndDate: "2024-03-15",
+        endDate: "2024-03-12",
+        notes: "Completed 3 days ahead of schedule. Excellent weather conditions.",
+        createdAt: new Date()
+      },
+      {
+        id: "job9",
+        name: "Industrial Warehouse",
+        location: "North Industrial Park",
+        status: "active",
+        totalHours: 456,
+        startDate: "2024-03-01",
+        expectedEndDate: "2024-05-15",
+        endDate: null,
+        notes: "Large-scale warehouse construction for agricultural equipment storage.",
+        createdAt: new Date()
+      },
+      {
+        id: "job10",
+        name: "Bridge Maintenance",
+        location: "Highway 11 Overpass",
+        status: "complete",
+        totalHours: 67,
+        startDate: "2024-01-15",
+        expectedEndDate: "2024-02-01",
+        endDate: "2024-01-28",
+        notes: "Routine bridge inspection and minor structural repairs completed successfully.",
         createdAt: new Date()
       }
     ];
