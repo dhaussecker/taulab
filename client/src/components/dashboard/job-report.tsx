@@ -12,6 +12,22 @@ import { Download } from "lucide-react";
 import type { JobWithDetails } from "@shared/schema";
 import { cn } from "@/lib/utils";
 
+// Helper function to format datetime strings
+const formatDateTime = (dateTimeStr: string) => {
+  try {
+    const date = new Date(dateTimeStr);
+    return date.toLocaleString('en-US', {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit'
+    });
+  } catch {
+    return dateTimeStr; // fallback to original string if parsing fails
+  }
+};
+
 interface JobReportProps {
   jobId: string;
 }
@@ -156,10 +172,10 @@ export default function JobReport({ jobId }: JobReportProps) {
                         {worker.hours}h
                       </TableCell>
                       <TableCell className="py-2 px-3 text-sm text-muted-foreground" data-testid={`text-worker-start-${worker.id}`}>
-                        {worker.startTime}
+                        {formatDateTime(worker.startTime)}
                       </TableCell>
                       <TableCell className="py-2 px-3 text-sm text-muted-foreground" data-testid={`text-worker-end-${worker.id}`}>
-                        {worker.endTime}
+                        {formatDateTime(worker.endTime)}
                       </TableCell>
                     </TableRow>
                   ))}
@@ -201,10 +217,10 @@ export default function JobReport({ jobId }: JobReportProps) {
                         {eq.hours}h
                       </TableCell>
                       <TableCell className="py-2 px-3 text-sm text-muted-foreground" data-testid={`text-equipment-start-${eq.id}`}>
-                        {eq.startTime}
+                        {formatDateTime(eq.startTime)}
                       </TableCell>
                       <TableCell className="py-2 px-3 text-sm text-muted-foreground" data-testid={`text-equipment-end-${eq.id}`}>
-                        {eq.endTime}
+                        {formatDateTime(eq.endTime)}
                       </TableCell>
                     </TableRow>
                   ))}

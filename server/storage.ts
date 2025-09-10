@@ -335,44 +335,44 @@ export class MemStorage implements IStorage {
 
     // Seed job workers
     const workersData: JobWorker[] = [
-      { id: "w1", jobId: "job1", name: "John Smith", hours: 42, startTime: "2024-03-15 07:00", endTime: "2024-03-20 15:30", createdAt: new Date() },
-      { id: "w2", jobId: "job1", name: "Safety Inspector", hours: 28, startTime: "2024-03-16 09:00", endTime: "2024-03-19 13:00", createdAt: new Date() },
-      { id: "w3", jobId: "job2", name: "Mike Johnson", hours: 34, startTime: "2024-03-20 06:00", endTime: "2024-03-24 14:00", createdAt: new Date() },
-      { id: "w4", jobId: "job3", name: "Sarah Wilson", hours: 168, startTime: "2024-02-01 07:00", endTime: "2024-03-05 15:00", createdAt: new Date() },
-      { id: "w5", jobId: "job3", name: "Survey Team", hours: 64, startTime: "2024-02-15 08:00", endTime: "2024-02-28 12:00", createdAt: new Date() },
-      { id: "w6", jobId: "job4", name: "Carlos Rodriguez", hours: 32, startTime: "2024-03-25 07:00", endTime: "2024-03-28 15:00", createdAt: new Date() },
-      { id: "w7", jobId: "job5", name: "Road Crew Team A", hours: 89, startTime: "2024-04-01 06:00", endTime: "2024-04-12 14:00", createdAt: new Date() },
-      { id: "w8", jobId: "job5", name: "Traffic Controller", hours: 45, startTime: "2024-04-02 22:00", endTime: "2024-04-11 06:00", createdAt: new Date() },
-      { id: "w9", jobId: "job6", name: "Airport Construction Lead", hours: 234, startTime: "2024-02-15 07:00", endTime: "2024-04-20 15:00", createdAt: new Date() },
-      { id: "w10", jobId: "job6", name: "Heavy Equipment Operator", hours: 189, startTime: "2024-02-20 06:30", endTime: "2024-04-15 14:30", createdAt: new Date() },
-      { id: "w11", jobId: "job7", name: "Utilities Specialist", hours: 67, startTime: "2024-03-10 08:00", endTime: "2024-03-25 16:00", createdAt: new Date() },
-      { id: "w12", jobId: "job7", name: "Heritage Preservation Expert", hours: 45, startTime: "2024-03-15 09:00", endTime: "2024-03-28 17:00", createdAt: new Date() },
-      { id: "w13", jobId: "job8", name: "Paving Crew", hours: 56, startTime: "2024-02-20 07:00", endTime: "2024-03-08 15:00", createdAt: new Date() },
-      { id: "w14", jobId: "job8", name: "Site Foreman", hours: 42, startTime: "2024-02-20 06:30", endTime: "2024-03-12 16:30", createdAt: new Date() },
-      { id: "w15", jobId: "job9", name: "Warehouse Construction Team", hours: 187, startTime: "2024-03-01 07:00", endTime: "2024-04-25 15:00", createdAt: new Date() },
-      { id: "w16", jobId: "job9", name: "Concrete Specialist", hours: 98, startTime: "2024-03-05 06:00", endTime: "2024-04-10 14:00", createdAt: new Date() },
-      { id: "w17", jobId: "job10", name: "Bridge Inspector", hours: 34, startTime: "2024-01-15 08:00", endTime: "2024-01-25 16:00", createdAt: new Date() },
-      { id: "w18", jobId: "job10", name: "Structural Engineer", hours: 33, startTime: "2024-01-16 09:00", endTime: "2024-01-28 17:00", createdAt: new Date() }
+      { id: "w1", jobId: "job1", name: "John Smith", hours: 42, startTime: "2024-03-15T07:00:00", endTime: "2024-03-20T15:30:00", createdAt: new Date() },
+      { id: "w2", jobId: "job1", name: "Safety Inspector", hours: 28, startTime: "2024-03-16T09:00:00", endTime: "2024-03-19T13:00:00", createdAt: new Date() },
+      { id: "w3", jobId: "job2", name: "Mike Johnson", hours: 34, startTime: "2024-03-20T06:00:00", endTime: "2024-03-24T14:00:00", createdAt: new Date() },
+      { id: "w4", jobId: "job3", name: "Sarah Wilson", hours: 168, startTime: "2024-02-01T07:00:00", endTime: "2024-03-05T15:00:00", createdAt: new Date() },
+      { id: "w5", jobId: "job3", name: "Survey Team", hours: 64, startTime: "2024-02-15T08:00:00", endTime: "2024-02-28T12:00:00", createdAt: new Date() },
+      { id: "w6", jobId: "job4", name: "Carlos Rodriguez", hours: 32, startTime: "2024-03-25T07:00:00", endTime: "2024-03-28T15:00:00", createdAt: new Date() },
+      { id: "w7", jobId: "job5", name: "Road Crew Team A", hours: 89, startTime: "2024-04-01T06:00:00", endTime: "2024-04-12T14:00:00", createdAt: new Date() },
+      { id: "w8", jobId: "job5", name: "Traffic Controller", hours: 45, startTime: "2024-04-02T22:00:00", endTime: "2024-04-11T06:00:00", createdAt: new Date() },
+      { id: "w9", jobId: "job6", name: "Airport Construction Lead", hours: 234, startTime: "2024-02-15T07:00:00", endTime: "2024-04-20T15:00:00", createdAt: new Date() },
+      { id: "w10", jobId: "job6", name: "Heavy Equipment Operator", hours: 189, startTime: "2024-02-20T06:30:00", endTime: "2024-04-15T14:30:00", createdAt: new Date() },
+      { id: "w11", jobId: "job7", name: "Utilities Specialist", hours: 67, startTime: "2024-03-10T08:00:00", endTime: "2024-03-25T16:00:00", createdAt: new Date() },
+      { id: "w12", jobId: "job7", name: "Heritage Preservation Expert", hours: 45, startTime: "2024-03-15T09:00:00", endTime: "2024-03-28T17:00:00", createdAt: new Date() },
+      { id: "w13", jobId: "job8", name: "Paving Crew", hours: 56, startTime: "2024-02-20T07:00:00", endTime: "2024-03-08T15:00:00", createdAt: new Date() },
+      { id: "w14", jobId: "job8", name: "Site Foreman", hours: 42, startTime: "2024-02-20T06:30:00", endTime: "2024-03-12T16:30:00", createdAt: new Date() },
+      { id: "w15", jobId: "job9", name: "Warehouse Construction Team", hours: 187, startTime: "2024-03-01T07:00:00", endTime: "2024-04-25T15:00:00", createdAt: new Date() },
+      { id: "w16", jobId: "job9", name: "Concrete Specialist", hours: 98, startTime: "2024-03-05T06:00:00", endTime: "2024-04-10T14:00:00", createdAt: new Date() },
+      { id: "w17", jobId: "job10", name: "Bridge Inspector", hours: 34, startTime: "2024-01-15T08:00:00", endTime: "2024-01-25T16:00:00", createdAt: new Date() },
+      { id: "w18", jobId: "job10", name: "Structural Engineer", hours: 33, startTime: "2024-01-16T09:00:00", endTime: "2024-01-28T17:00:00", createdAt: new Date() }
     ];
 
     workersData.forEach(worker => this.jobWorkers.set(worker.id, worker));
 
     // Seed job equipment
     const jobEquipmentData: JobEquipment[] = [
-      { id: "je1", jobId: "job1", equipmentId: "eq1", hours: 38, startTime: "2024-03-15 07:30", endTime: "2024-03-20 15:00", createdAt: new Date() },
-      { id: "je2", jobId: "job2", equipmentId: "eq5", hours: 31, startTime: "2024-03-20 06:30", endTime: "2024-03-24 13:30", createdAt: new Date() },
-      { id: "je3", jobId: "job3", equipmentId: "eq4", hours: 142, startTime: "2024-02-01 07:30", endTime: "2024-03-05 15:30", createdAt: new Date() },
-      { id: "je4", jobId: "job4", equipmentId: "eq3", hours: 28, startTime: "2024-03-25 08:00", endTime: "2024-03-28 14:00", createdAt: new Date() },
-      { id: "je5", jobId: "job5", equipmentId: "eq8", hours: 67, startTime: "2024-04-01 06:00", endTime: "2024-04-12 14:00", createdAt: new Date() },
-      { id: "je6", jobId: "job6", equipmentId: "eq6", hours: 234, startTime: "2024-02-15 07:00", endTime: "2024-04-20 15:00", createdAt: new Date() },
-      { id: "je7", jobId: "job6", equipmentId: "eq10", hours: 156, startTime: "2024-02-20 07:00", endTime: "2024-04-15 15:00", createdAt: new Date() },
-      { id: "je8", jobId: "job7", equipmentId: "eq2", hours: 45, startTime: "2024-03-10 08:00", endTime: "2024-03-25 16:00", createdAt: new Date() },
-      { id: "je9", jobId: "job8", equipmentId: "eq5", hours: 47, startTime: "2024-02-20 07:30", endTime: "2024-03-08 15:30", createdAt: new Date() },
-      { id: "je10", jobId: "job8", equipmentId: "eq8", hours: 32, startTime: "2024-02-25 06:00", endTime: "2024-03-12 14:00", createdAt: new Date() },
-      { id: "je11", jobId: "job9", equipmentId: "eq9", hours: 89, startTime: "2024-03-01 07:30", endTime: "2024-04-10 15:30", createdAt: new Date() },
-      { id: "je12", jobId: "job9", equipmentId: "eq4", hours: 123, startTime: "2024-03-05 07:30", endTime: "2024-04-25 15:30", createdAt: new Date() },
-      { id: "je13", jobId: "job10", equipmentId: "eq7", hours: 25, startTime: "2024-01-15 08:00", endTime: "2024-01-25 16:00", createdAt: new Date() },
-      { id: "je14", jobId: "job10", equipmentId: "eq2", hours: 18, startTime: "2024-01-20 09:00", endTime: "2024-01-28 17:00", createdAt: new Date() }
+      { id: "je1", jobId: "job1", equipmentId: "eq1", hours: 38, startTime: "2024-03-15T07:30:00", endTime: "2024-03-20T15:00:00", createdAt: new Date() },
+      { id: "je2", jobId: "job2", equipmentId: "eq5", hours: 31, startTime: "2024-03-20T06:30:00", endTime: "2024-03-24T13:30:00", createdAt: new Date() },
+      { id: "je3", jobId: "job3", equipmentId: "eq4", hours: 142, startTime: "2024-02-01T07:30:00", endTime: "2024-03-05T15:30:00", createdAt: new Date() },
+      { id: "je4", jobId: "job4", equipmentId: "eq3", hours: 28, startTime: "2024-03-25T08:00:00", endTime: "2024-03-28T14:00:00", createdAt: new Date() },
+      { id: "je5", jobId: "job5", equipmentId: "eq8", hours: 67, startTime: "2024-04-01T06:00:00", endTime: "2024-04-12T14:00:00", createdAt: new Date() },
+      { id: "je6", jobId: "job6", equipmentId: "eq6", hours: 234, startTime: "2024-02-15T07:00:00", endTime: "2024-04-20T15:00:00", createdAt: new Date() },
+      { id: "je7", jobId: "job6", equipmentId: "eq10", hours: 156, startTime: "2024-02-20T07:00:00", endTime: "2024-04-15T15:00:00", createdAt: new Date() },
+      { id: "je8", jobId: "job7", equipmentId: "eq2", hours: 45, startTime: "2024-03-10T08:00:00", endTime: "2024-03-25T16:00:00", createdAt: new Date() },
+      { id: "je9", jobId: "job8", equipmentId: "eq5", hours: 47, startTime: "2024-02-20T07:30:00", endTime: "2024-03-08T15:30:00", createdAt: new Date() },
+      { id: "je10", jobId: "job8", equipmentId: "eq8", hours: 32, startTime: "2024-02-25T06:00:00", endTime: "2024-03-12T14:00:00", createdAt: new Date() },
+      { id: "je11", jobId: "job9", equipmentId: "eq9", hours: 89, startTime: "2024-03-01T07:30:00", endTime: "2024-04-10T15:30:00", createdAt: new Date() },
+      { id: "je12", jobId: "job9", equipmentId: "eq4", hours: 123, startTime: "2024-03-05T07:30:00", endTime: "2024-04-25T15:30:00", createdAt: new Date() },
+      { id: "je13", jobId: "job10", equipmentId: "eq7", hours: 25, startTime: "2024-01-15T08:00:00", endTime: "2024-01-25T16:00:00", createdAt: new Date() },
+      { id: "je14", jobId: "job10", equipmentId: "eq2", hours: 18, startTime: "2024-01-20T09:00:00", endTime: "2024-01-28T17:00:00", createdAt: new Date() }
     ];
 
     jobEquipmentData.forEach(je => this.jobEquipment.set(je.id, je));
