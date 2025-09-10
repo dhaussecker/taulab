@@ -40,8 +40,9 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { ArrowUpDown, Eye, Download, Plus } from "lucide-react";
-import type { Job, JobWithCustomData, CustomColumn } from "@shared/schema";
+import type { Job, JobWithCustomData, CustomColumn, CustomView } from "@shared/schema";
 import CustomColumnsManager from "./custom-columns-manager";
+import CustomViewsManager from "./custom-views-manager";
 import { cn } from "@/lib/utils";
 import { queryClient } from "@/lib/queryClient";
 
@@ -158,6 +159,36 @@ export default function JobsTable({ searchQuery, onViewReport }: JobsTableProps)
       document.body.removeChild(a);
     } catch (error) {
       console.error('Failed to export jobs:', error);
+    }
+  };
+
+  const handleApplyView = (view: CustomView) => {
+    try {
+      // Parse and apply filters
+      const filters = JSON.parse(view.filters);
+      if (filters.status) {
+        if (filters.status === 'complete') {
+          setActiveJobTab('completed');
+        } else {
+          setActiveJobTab('all');
+        }
+      }
+      
+      // Parse and apply column visibility
+      if (view.columnVisibility) {
+        const columnVisibility = JSON.parse(view.columnVisibility);
+        setVisibleColumns(columnVisibility);
+      }
+      
+      // Apply sorting
+      if (view.sortBy) {
+        setSortBy(view.sortBy as any);
+      }
+      if (view.sortOrder) {
+        setSortOrder(view.sortOrder as 'asc' | 'desc');
+      }
+    } catch (error) {
+      console.error('Failed to apply custom view:', error);
     }
   };
 
@@ -368,17 +399,37 @@ export default function JobsTable({ searchQuery, onViewReport }: JobsTableProps)
           </div>
         </div>
 
-        {/* Sub-tabs */}
-        <Tabs value={activeJobTab} onValueChange={setActiveJobTab} className="w-fit">
-          <TabsList className="bg-muted p-1">
-            <TabsTrigger value="all" className="data-[state=active]:bg-white data-[state=active]:shadow-sm" data-testid="tab-all-jobs">
-              All
-            </TabsTrigger>
-            <TabsTrigger value="completed" className="data-[state=active]:bg-white data-[state=active]:shadow-sm" data-testid="tab-completed-jobs">
-              Completed
-            </TabsTrigger>
-          </TabsList>
-        </Tabs>
+        {/* Sub-tabs and Custom Views */}
+        <div className="flex items-center justify-between">
+          <Tabs value={activeJobTab} onValueChange={setActiveJobTab} className="w-fit">
+            <TabsList className="bg-muted p-1">
+              <TabsTrigger value="all" className="data-[state=active]:bg-white data-[state=active]:shadow-sm" data-testid="tab-all-jobs">
+                All
+              </TabsTrigger>
+              <TabsTrigger value="completed" className="data-[state=active]:bg-white data-[state=active]:shadow-sm" data-testid="tab-completed-jobs">
+                Completed
+              </TabsTrigger>
+            </TabsList>
+          </Tabs>
+          
+          {/* Custom Views Manager */}
+          <div className="flex items-center">
+            <CustomViewsManager
+              tableType="jobs"
+              currentFilters={{
+                status: activeJobTab === 'completed' ? 'complete' : undefined,
+                searchQuery: searchQuery || undefined,
+              }}
+              currentColumnVisibility={visibleColumns}
+              currentSort={{
+                sortBy,
+                sortOrder,
+              }}
+              onApplyView={handleApplyView}
+              onCreateView={() => {}}
+            />
+          </div>
+        </div>
       </CardHeader>
 
       <CardContent>
