@@ -73,7 +73,8 @@ export default function CustomViewsManager({
         method: 'DELETE',
       });
       if (!response.ok) throw new Error('Failed to delete view');
-      return response.json();
+      // DELETE returns 204 No Content, no JSON to parse
+      return;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [`/api/custom-views/${tableType}`] });

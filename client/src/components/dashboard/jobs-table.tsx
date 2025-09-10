@@ -164,27 +164,41 @@ export default function JobsTable({ searchQuery, onViewReport }: JobsTableProps)
 
   const handleApplyView = (view: CustomView) => {
     try {
-      // Parse and apply filters
-      const filters = JSON.parse(view.filters);
-      if (filters.status) {
-        if (filters.status === 'complete') {
-          setActiveJobTab('completed');
-        } else {
-          setActiveJobTab('all');
+      // Parse and apply filters with proper error handling
+      if (view.filters) {
+        try {
+          const filters = JSON.parse(view.filters);
+          if (filters && typeof filters === 'object') {
+            if (filters.status) {
+              if (filters.status === 'complete') {
+                setActiveJobTab('completed');
+              } else {
+                setActiveJobTab('all');
+              }
+            }
+          }
+        } catch (filterParseError) {
+          console.warn('Failed to parse filters from view:', filterParseError);
         }
       }
       
-      // Parse and apply column visibility
+      // Parse and apply column visibility with proper error handling
       if (view.columnVisibility) {
-        const columnVisibility = JSON.parse(view.columnVisibility);
-        setVisibleColumns(columnVisibility);
+        try {
+          const columnVisibility = JSON.parse(view.columnVisibility);
+          if (columnVisibility && typeof columnVisibility === 'object') {
+            setVisibleColumns(columnVisibility);
+          }
+        } catch (columnParseError) {
+          console.warn('Failed to parse column visibility from view:', columnParseError);
+        }
       }
       
-      // Apply sorting
-      if (view.sortBy) {
+      // Apply sorting with validation
+      if (view.sortBy && ['name', 'location', 'status', 'totalHours'].includes(view.sortBy)) {
         setSortBy(view.sortBy as any);
       }
-      if (view.sortOrder) {
+      if (view.sortOrder && ['asc', 'desc'].includes(view.sortOrder)) {
         setSortOrder(view.sortOrder as 'asc' | 'desc');
       }
     } catch (error) {
