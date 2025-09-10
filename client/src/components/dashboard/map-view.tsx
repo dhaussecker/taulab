@@ -88,71 +88,104 @@ export default function MapView({ searchQuery }: MapViewProps) {
   };
 
   return (
-    <Card data-testid="card-map">
-      <CardHeader>
-        <CardTitle>Equipment & Job Locations</CardTitle>
-      </CardHeader>
-      <CardContent>
-        <div className="h-96 rounded-lg border border-border overflow-hidden">
-          <MapContainer
-            center={[52.1332, -106.6700]}
-            zoom={11}
-            style={{ height: '100%', width: '100%' }}
-            data-testid="leaflet-map"
-          >
-            <TileLayer
-              url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-              attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-            />
+    <div className="h-full flex flex-col" data-testid="card-map">
+      <div className="flex items-center justify-between mb-4">
+        <h2 className="text-2xl font-bold">Equipment & Job Locations</h2>
+        
+        {/* Legend */}
+        <div className="bg-white rounded-lg border border-border p-4 shadow-sm" data-testid="map-legend">
+          <h3 className="text-sm font-semibold mb-3">Legend</h3>
+          <div className="space-y-2">
+            <div className="text-xs font-medium text-gray-700 mb-1">Equipment</div>
+            <div className="flex items-center gap-2 text-xs">
+              <div className="w-3 h-3 rounded-full bg-green-500 border border-white shadow-sm"></div>
+              <span>Operational</span>
+            </div>
+            <div className="flex items-center gap-2 text-xs">
+              <div className="w-3 h-3 rounded-full bg-orange-500 border border-white shadow-sm"></div>
+              <span>Maintenance</span>
+            </div>
+            <div className="flex items-center gap-2 text-xs">
+              <div className="w-3 h-3 rounded-full bg-red-500 border border-white shadow-sm"></div>
+              <span>Close Maintenance</span>
+            </div>
             
-            {/* Equipment markers */}
-            {filteredEquipment.map((eq, index) => (
-              <Marker
-                key={eq.id}
-                position={getCoordinates(index, 'equipment')}
-                icon={createEquipmentIcon(eq.status)}
-                data-testid={`marker-equipment-${eq.id}`}
-              >
-                <Popup>
-                  <div className="p-2">
-                    <h4 className="font-semibold">{eq.name}</h4>
-                    <p className="text-sm text-gray-600">{eq.location}</p>
-                    <p className="text-sm">
-                      <span className="font-medium">Status:</span> {eq.status}
-                    </p>
-                    <p className="text-sm">
-                      <span className="font-medium">Hours:</span> {eq.hours.toLocaleString()}
-                    </p>
-                  </div>
-                </Popup>
-              </Marker>
-            ))}
-
-            {/* Job markers */}
-            {filteredJobs.map((job, index) => (
-              <Marker
-                key={job.id}
-                position={getCoordinates(index, 'job')}
-                icon={createJobIcon(job.status)}
-                data-testid={`marker-job-${job.id}`}
-              >
-                <Popup>
-                  <div className="p-2">
-                    <h4 className="font-semibold">{job.name}</h4>
-                    <p className="text-sm text-gray-600">{job.location}</p>
-                    <p className="text-sm">
-                      <span className="font-medium">Status:</span> {job.status}
-                    </p>
-                    <p className="text-sm">
-                      <span className="font-medium">Total Hours:</span> {job.totalHours}
-                    </p>
-                  </div>
-                </Popup>
-              </Marker>
-            ))}
-          </MapContainer>
+            <div className="text-xs font-medium text-gray-700 mt-3 mb-1">Jobs</div>
+            <div className="flex items-center gap-2 text-xs">
+              <div className="w-3 h-3 rounded bg-[#E5F45D] border border-white shadow-sm"></div>
+              <span>Active</span>
+            </div>
+            <div className="flex items-center gap-2 text-xs">
+              <div className="w-3 h-3 rounded bg-[#DC6F3D] border border-white shadow-sm"></div>
+              <span>Delayed</span>
+            </div>
+            <div className="flex items-center gap-2 text-xs">
+              <div className="w-3 h-3 rounded bg-gray-400 border border-white shadow-sm"></div>
+              <span>Complete</span>
+            </div>
+          </div>
         </div>
-      </CardContent>
-    </Card>
+      </div>
+      
+      <div className="flex-1 rounded-lg border border-border overflow-hidden min-h-[calc(100vh-200px)]">
+        <MapContainer
+          center={[52.1332, -106.6700]}
+          zoom={11}
+          style={{ height: '100%', width: '100%' }}
+          data-testid="leaflet-map"
+        >
+          <TileLayer
+            url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+            attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+          />
+          
+          {/* Equipment markers */}
+          {filteredEquipment.map((eq, index) => (
+            <Marker
+              key={eq.id}
+              position={getCoordinates(index, 'equipment')}
+              icon={createEquipmentIcon(eq.status)}
+              data-testid={`marker-equipment-${eq.id}`}
+            >
+              <Popup>
+                <div className="p-2">
+                  <h4 className="font-semibold">{eq.name}</h4>
+                  <p className="text-sm text-gray-600">{eq.location}</p>
+                  <p className="text-sm">
+                    <span className="font-medium">Status:</span> {eq.status}
+                  </p>
+                  <p className="text-sm">
+                    <span className="font-medium">Hours:</span> {eq.hours.toLocaleString()}
+                  </p>
+                </div>
+              </Popup>
+            </Marker>
+          ))}
+
+          {/* Job markers */}
+          {filteredJobs.map((job, index) => (
+            <Marker
+              key={job.id}
+              position={getCoordinates(index, 'job')}
+              icon={createJobIcon(job.status)}
+              data-testid={`marker-job-${job.id}`}
+            >
+              <Popup>
+                <div className="p-2">
+                  <h4 className="font-semibold">{job.name}</h4>
+                  <p className="text-sm text-gray-600">{job.location}</p>
+                  <p className="text-sm">
+                    <span className="font-medium">Status:</span> {job.status}
+                  </p>
+                  <p className="text-sm">
+                    <span className="font-medium">Total Hours:</span> {job.totalHours}
+                  </p>
+                </div>
+              </Popup>
+            </Marker>
+          ))}
+        </MapContainer>
+      </div>
+    </div>
   );
 }
