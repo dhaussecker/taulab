@@ -350,7 +350,13 @@ export class MemStorage implements IStorage {
       { id: "je1", jobId: "job1", equipmentId: "eq1", hours: 38, startTime: "07:30", endTime: "15:00", createdAt: new Date() },
       { id: "je2", jobId: "job2", equipmentId: "eq5", hours: 31, startTime: "06:30", endTime: "13:30", createdAt: new Date() },
       { id: "je3", jobId: "job3", equipmentId: "eq4", hours: 142, startTime: "07:30", endTime: "15:30", createdAt: new Date() },
-      { id: "je4", jobId: "job4", equipmentId: "eq3", hours: 28, startTime: "08:00", endTime: "14:00", createdAt: new Date() }
+      { id: "je4", jobId: "job4", equipmentId: "eq3", hours: 28, startTime: "08:00", endTime: "14:00", createdAt: new Date() },
+      { id: "je5", jobId: "job5", equipmentId: "eq8", hours: 67, startTime: "06:00", endTime: "14:00", createdAt: new Date() },
+      { id: "je6", jobId: "job6", equipmentId: "eq6", hours: 234, startTime: "07:00", endTime: "15:00", createdAt: new Date() },
+      { id: "je7", jobId: "job6", equipmentId: "eq10", hours: 156, startTime: "07:00", endTime: "15:00", createdAt: new Date() },
+      { id: "je8", jobId: "job7", equipmentId: "eq2", hours: 45, startTime: "08:00", endTime: "16:00", createdAt: new Date() },
+      { id: "je9", jobId: "job9", equipmentId: "eq9", hours: 89, startTime: "07:30", endTime: "15:30", createdAt: new Date() },
+      { id: "je10", jobId: "job9", equipmentId: "eq4", hours: 123, startTime: "07:30", endTime: "15:30", createdAt: new Date() }
     ];
 
     jobEquipmentData.forEach(je => this.jobEquipment.set(je.id, je));

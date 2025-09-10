@@ -54,6 +54,7 @@ export default function JobReport({ jobId }: JobReportProps) {
     );
   }
 
+
   return (
     <div 
       className={cn(
