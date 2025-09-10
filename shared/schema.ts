@@ -113,13 +113,57 @@ export const insertMaintenanceRecordSchema = createInsertSchema(maintenanceRecor
 export type MaintenanceRecord = typeof maintenanceRecords.$inferSelect;
 export type InsertMaintenanceRecord = z.infer<typeof insertMaintenanceRecordSchema>;
 
+// Custom columns for tables
+export const customColumns = pgTable("custom_columns", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  tableType: text("table_type").notNull(), // 'equipment' or 'jobs'
+  columnName: text("column_name").notNull(),
+  columnType: text("column_type").notNull().default('text'), // 'text', 'number', 'date', 'boolean'
+  isVisible: integer("is_visible").notNull().default(1), // 1 = visible, 0 = hidden
+  columnOrder: integer("column_order").notNull().default(0),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const customColumnData = pgTable("custom_column_data", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  columnId: varchar("column_id").notNull().references(() => customColumns.id),
+  recordId: varchar("record_id").notNull(), // equipment.id or job.id
+  value: text("value"), // stored as string, parsed based on column type
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const insertCustomColumnSchema = createInsertSchema(customColumns).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertCustomColumnDataSchema = createInsertSchema(customColumnData).omit({
+  id: true,
+  createdAt: true,
+});
+
+export type CustomColumn = typeof customColumns.$inferSelect;
+export type CustomColumnData = typeof customColumnData.$inferSelect;
+export type InsertCustomColumn = z.infer<typeof insertCustomColumnSchema>;
+export type InsertCustomColumnData = z.infer<typeof insertCustomColumnDataSchema>;
+
 // Extended types for frontend
 export type JobWithDetails = Job & {
   workers: JobWorker[];
   equipment: (JobEquipment & { equipmentName: string })[];
+  customData?: { [columnId: string]: string };
 };
 
 export type EquipmentWithMaintenance = Equipment & {
   maintenanceHistory: MaintenanceRecord[];
   nextMaintenanceDue: string | null;
+  customData?: { [columnId: string]: string };
+};
+
+export type EquipmentWithCustomData = Equipment & {
+  customData?: { [columnId: string]: string };
+};
+
+export type JobWithCustomData = Job & {
+  customData?: { [columnId: string]: string };
 };

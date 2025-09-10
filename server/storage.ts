@@ -7,12 +7,18 @@ import {
   type JobWithDetails,
   type MaintenanceRecord,
   type EquipmentWithMaintenance,
+  type CustomColumn,
+  type CustomColumnData,
+  type EquipmentWithCustomData,
+  type JobWithCustomData,
   type InsertUser,
   type InsertEquipment,
   type InsertJob,
   type InsertJobWorker,
   type InsertJobEquipment,
-  type InsertMaintenanceRecord
+  type InsertMaintenanceRecord,
+  type InsertCustomColumn,
+  type InsertCustomColumnData
 } from "@shared/schema";
 import { randomUUID } from "crypto";
 
@@ -45,6 +51,20 @@ export interface IStorage {
   // Job equipment methods
   getJobEquipment(jobId: string): Promise<(JobEquipment & { equipmentName: string })[]>;
   createJobEquipment(equipment: InsertJobEquipment): Promise<JobEquipment>;
+  
+  // Custom column methods
+  getCustomColumns(tableType: 'equipment' | 'jobs'): Promise<CustomColumn[]>;
+  createCustomColumn(column: InsertCustomColumn): Promise<CustomColumn>;
+  updateCustomColumn(id: string, updates: Partial<CustomColumn>): Promise<CustomColumn>;
+  deleteCustomColumn(id: string): Promise<void>;
+  
+  // Custom column data methods
+  getCustomColumnData(recordId: string): Promise<CustomColumnData[]>;
+  setCustomColumnData(data: InsertCustomColumnData): Promise<CustomColumnData>;
+  
+  // Enhanced methods with custom data
+  getAllEquipmentWithCustomData(): Promise<EquipmentWithCustomData[]>;
+  getAllJobsWithCustomData(): Promise<JobWithCustomData[]>;
 }
 
 export class MemStorage implements IStorage {
@@ -53,6 +73,8 @@ export class MemStorage implements IStorage {
   private jobs: Map<string, Job> = new Map();
   private jobWorkers: Map<string, JobWorker> = new Map();
   private jobEquipment: Map<string, JobEquipment> = new Map();
+  private customColumns: Map<string, CustomColumn> = new Map();
+  private customColumnData: Map<string, CustomColumnData> = new Map();
   private maintenanceRecords: Map<string, MaintenanceRecord> = new Map();
 
   constructor() {
@@ -519,6 +541,116 @@ export class MemStorage implements IStorage {
     };
     this.maintenanceRecords.set(id, record);
     return record;
+  }
+
+  // Custom column methods
+  async getCustomColumns(tableType: 'equipment' | 'jobs'): Promise<CustomColumn[]> {
+    return Array.from(this.customColumns.values()).filter(col => col.tableType === tableType);
+  }
+
+  async createCustomColumn(insertColumn: InsertCustomColumn): Promise<CustomColumn> {
+    const id = randomUUID();
+    const column: CustomColumn = { 
+      ...insertColumn, 
+      id, 
+      createdAt: new Date(),
+      isVisible: insertColumn.isVisible ?? 1
+    };
+    this.customColumns.set(id, column);
+    return column;
+  }
+
+  async updateCustomColumn(id: string, updates: Partial<CustomColumn>): Promise<CustomColumn> {
+    const column = this.customColumns.get(id);
+    if (!column) throw new Error(`Custom column with id ${id} not found`);
+    
+    const updatedColumn = { ...column, ...updates };
+    this.customColumns.set(id, updatedColumn);
+    return updatedColumn;
+  }
+
+  async deleteCustomColumn(id: string): Promise<void> {
+    this.customColumns.delete(id);
+    // Also delete all associated data
+    for (const [dataId, data] of this.customColumnData.entries()) {
+      if (data.columnId === id) {
+        this.customColumnData.delete(dataId);
+      }
+    }
+  }
+
+  // Custom column data methods
+  async getCustomColumnData(recordId: string): Promise<CustomColumnData[]> {
+    return Array.from(this.customColumnData.values()).filter(data => data.recordId === recordId);
+  }
+
+  async setCustomColumnData(insertData: InsertCustomColumnData): Promise<CustomColumnData> {
+    // Check if data already exists for this column and record
+    const existingDataId = Array.from(this.customColumnData.entries())
+      .find(([_, data]) => data.columnId === insertData.columnId && data.recordId === insertData.recordId)
+      ?.[0];
+
+    if (existingDataId) {
+      // Update existing data
+      const existingData = this.customColumnData.get(existingDataId)!;
+      const updatedData = { ...existingData, value: insertData.value };
+      this.customColumnData.set(existingDataId, updatedData);
+      return updatedData;
+    } else {
+      // Create new data
+      const id = randomUUID();
+      const data: CustomColumnData = { 
+        ...insertData, 
+        id, 
+        createdAt: new Date(),
+        value: insertData.value || null
+      };
+      this.customColumnData.set(id, data);
+      return data;
+    }
+  }
+
+  // Enhanced methods with custom data
+  async getAllEquipmentWithCustomData(): Promise<EquipmentWithCustomData[]> {
+    const equipment = Array.from(this.equipment.values());
+    const result: EquipmentWithCustomData[] = [];
+
+    for (const eq of equipment) {
+      const customData = await this.getCustomColumnData(eq.id);
+      const customDataMap: { [columnId: string]: string } = {};
+      
+      for (const data of customData) {
+        customDataMap[data.columnId] = data.value || '';
+      }
+
+      result.push({
+        ...eq,
+        customData: customDataMap
+      });
+    }
+
+    return result;
+  }
+
+  async getAllJobsWithCustomData(): Promise<JobWithCustomData[]> {
+    const jobs = Array.from(this.jobs.values());
+    const result: JobWithCustomData[] = [];
+
+    for (const job of jobs) {
+      const customData = await this.getCustomColumnData(job.id);
+      const customDataMap: { [columnId: string]: string } = {};
+      
+      for (const data of customData) {
+        customDataMap[data.columnId] = data.value || '';
+      }
+
+      result.push({
+        ...job,
+        customData: customDataMap
+      });
+    }
+
+    return result;
   }
 }
 

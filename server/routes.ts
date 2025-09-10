@@ -1,16 +1,47 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { insertJobSchema, insertEquipmentSchema } from "@shared/schema";
+import { 
+  insertJobSchema, 
+  insertEquipmentSchema,
+  insertCustomColumnSchema,
+  insertCustomColumnDataSchema
+} from "@shared/schema";
 
 export async function registerRoutes(app: Express): Promise<Server> {
-  // Equipment routes
+  // Equipment routes - specific routes before parameterized ones
   app.get("/api/equipment", async (req, res) => {
     try {
       const equipment = await storage.getAllEquipment();
       res.json(equipment);
     } catch (error) {
       res.status(500).json({ error: "Failed to fetch equipment" });
+    }
+  });
+
+  app.get("/api/equipment/with-custom-data", async (req, res) => {
+    try {
+      const equipment = await storage.getAllEquipmentWithCustomData();
+      res.json(equipment);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch equipment with custom data" });
+    }
+  });
+
+  app.get("/api/equipment/export", async (req, res) => {
+    try {
+      const equipment = await storage.getAllEquipment();
+      
+      const csvHeaders = "Name,Location,Status,Hours\n";
+      const csvRows = equipment.map(eq => 
+        `"${eq.name}","${eq.location}","${eq.status}",${eq.hours.toLocaleString()}`
+      ).join("\n");
+      
+      res.setHeader('Content-Type', 'text/csv');
+      res.setHeader('Content-Disposition', 'attachment; filename="equipment.csv"');
+      res.send(csvHeaders + csvRows);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to export equipment" });
     }
   });
 
@@ -36,7 +67,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Jobs routes
+  // Jobs routes - specific routes before parameterized ones
   app.get("/api/jobs", async (req, res) => {
     try {
       const jobs = await storage.getAllJobs();
@@ -46,43 +77,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get("/api/jobs/:id", async (req, res) => {
+  app.get("/api/jobs/with-custom-data", async (req, res) => {
     try {
-      const job = await storage.getJobWithDetails(req.params.id);
-      if (!job) {
-        return res.status(404).json({ error: "Job not found" });
-      }
-      res.json(job);
+      const jobs = await storage.getAllJobsWithCustomData();
+      res.json(jobs);
     } catch (error) {
-      res.status(500).json({ error: "Failed to fetch job details" });
-    }
-  });
-
-  app.post("/api/jobs", async (req, res) => {
-    try {
-      const validatedData = insertJobSchema.parse(req.body);
-      const job = await storage.createJob(validatedData);
-      res.status(201).json(job);
-    } catch (error) {
-      res.status(400).json({ error: "Invalid job data" });
-    }
-  });
-
-  // CSV export endpoints
-  app.get("/api/equipment/export", async (req, res) => {
-    try {
-      const equipment = await storage.getAllEquipment();
-      
-      const csvHeaders = "Name,Location,Status,Hours\n";
-      const csvRows = equipment.map(eq => 
-        `"${eq.name}","${eq.location}","${eq.status}",${eq.hours}`
-      ).join("\n");
-      
-      res.setHeader('Content-Type', 'text/csv');
-      res.setHeader('Content-Disposition', 'attachment; filename="equipment.csv"');
-      res.send(csvHeaders + csvRows);
-    } catch (error) {
-      res.status(500).json({ error: "Failed to export equipment" });
+      res.status(500).json({ error: "Failed to fetch jobs with custom data" });
     }
   });
 
@@ -100,6 +100,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.send(csvHeaders + csvRows);
     } catch (error) {
       res.status(500).json({ error: "Failed to export jobs" });
+    }
+  });
+
+  app.post("/api/jobs", async (req, res) => {
+    try {
+      const validatedData = insertJobSchema.parse(req.body);
+      const job = await storage.createJob(validatedData);
+      res.status(201).json(job);
+    } catch (error) {
+      res.status(400).json({ error: "Invalid job data" });
+    }
+  });
+
+  app.get("/api/jobs/:id", async (req, res) => {
+    try {
+      const job = await storage.getJobWithDetails(req.params.id);
+      if (!job) {
+        return res.status(404).json({ error: "Job not found" });
+      }
+      res.json(job);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch job details" });
     }
   });
 
@@ -125,6 +147,82 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.send(csvHeaders + csvRows);
     } catch (error) {
       res.status(500).json({ error: "Failed to export job report" });
+    }
+  });
+
+  // Custom columns routes
+  app.get("/api/custom-columns/:tableType", async (req, res) => {
+    try {
+      const tableType = req.params.tableType as 'equipment' | 'jobs';
+      if (!['equipment', 'jobs'].includes(tableType)) {
+        return res.status(400).json({ error: "Invalid table type" });
+      }
+      
+      const columns = await storage.getCustomColumns(tableType);
+      res.json(columns);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch custom columns" });
+    }
+  });
+
+  app.post("/api/custom-columns", async (req, res) => {
+    try {
+      const validatedData = insertCustomColumnSchema.parse(req.body);
+      const column = await storage.createCustomColumn(validatedData);
+      res.status(201).json(column);
+    } catch (error) {
+      res.status(400).json({ error: "Invalid custom column data" });
+    }
+  });
+
+  app.put("/api/custom-columns/:id", async (req, res) => {
+    try {
+      const { id } = req.params;
+      const updates = req.body;
+      const column = await storage.updateCustomColumn(id, updates);
+      res.json(column);
+    } catch (error) {
+      res.status(400).json({ error: "Failed to update custom column" });
+    }
+  });
+
+  app.delete("/api/custom-columns/:id", async (req, res) => {
+    try {
+      const { id } = req.params;
+      await storage.deleteCustomColumn(id);
+      res.status(204).send();
+    } catch (error) {
+      res.status(400).json({ error: "Failed to delete custom column" });
+    }
+  });
+
+  // Custom column data routes
+  app.post("/api/custom-column-data", async (req, res) => {
+    try {
+      const validatedData = insertCustomColumnDataSchema.parse(req.body);
+      const data = await storage.setCustomColumnData(validatedData);
+      res.status(201).json(data);
+    } catch (error) {
+      res.status(400).json({ error: "Invalid custom column data" });
+    }
+  });
+
+  // Enhanced data routes with custom columns
+  app.get("/api/equipment/with-custom-data", async (req, res) => {
+    try {
+      const equipment = await storage.getAllEquipmentWithCustomData();
+      res.json(equipment);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch equipment with custom data" });
+    }
+  });
+
+  app.get("/api/jobs/with-custom-data", async (req, res) => {
+    try {
+      const jobs = await storage.getAllJobsWithCustomData();
+      res.json(jobs);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch jobs with custom data" });
     }
   });
 

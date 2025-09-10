@@ -38,7 +38,8 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { ArrowUpDown, Eye, Download, Plus } from "lucide-react";
-import type { Equipment } from "@shared/schema";
+import type { Equipment, EquipmentWithCustomData, CustomColumn } from "@shared/schema";
+import CustomColumnsManager from "./custom-columns-manager";
 import { cn } from "@/lib/utils";
 import { queryClient } from "@/lib/queryClient";
 
@@ -51,7 +52,7 @@ export default function EquipmentTable({ searchQuery, onViewEquipment }: Equipme
   const [sortBy, setSortBy] = useState<'name' | 'location' | 'status' | 'hours'>('status');
   const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('asc');
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
-  const [visibleColumns, setVisibleColumns] = useState({
+  const [visibleColumns, setVisibleColumns] = useState<{ [key: string]: boolean }>({
     name: true,
     location: true,
     status: true,
@@ -65,8 +66,12 @@ export default function EquipmentTable({ searchQuery, onViewEquipment }: Equipme
     hours: 0
   });
 
-  const { data: equipment = [], isLoading } = useQuery<Equipment[]>({
-    queryKey: ["/api/equipment"],
+  const { data: equipment = [], isLoading } = useQuery<EquipmentWithCustomData[]>({
+    queryKey: ["/api/equipment/with-custom-data"],
+  });
+
+  const { data: customColumns = [] } = useQuery<CustomColumn[]>({
+    queryKey: ["/api/custom-columns/equipment"],
   });
 
   const filteredEquipment = equipment.filter(eq => 
@@ -113,6 +118,7 @@ export default function EquipmentTable({ searchQuery, onViewEquipment }: Equipme
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/equipment'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/equipment/with-custom-data'] });
       setIsAddDialogOpen(false);
       setNewEquipment({
         name: '',
@@ -269,39 +275,11 @@ export default function EquipmentTable({ searchQuery, onViewEquipment }: Equipme
             </DropdownMenuContent>
           </DropdownMenu>
           
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="icon" className="hover-chartreuse" data-testid="button-view-fields">
-                <Eye className="w-5 h-5" />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              <DropdownMenuCheckboxItem
-                checked={visibleColumns.name}
-                onCheckedChange={(checked) => setVisibleColumns(prev => ({ ...prev, name: checked }))}
-              >
-                Name
-              </DropdownMenuCheckboxItem>
-              <DropdownMenuCheckboxItem
-                checked={visibleColumns.location}
-                onCheckedChange={(checked) => setVisibleColumns(prev => ({ ...prev, location: checked }))}
-              >
-                Location
-              </DropdownMenuCheckboxItem>
-              <DropdownMenuCheckboxItem
-                checked={visibleColumns.status}
-                onCheckedChange={(checked) => setVisibleColumns(prev => ({ ...prev, status: checked }))}
-              >
-                Status
-              </DropdownMenuCheckboxItem>
-              <DropdownMenuCheckboxItem
-                checked={visibleColumns.hours}
-                onCheckedChange={(checked) => setVisibleColumns(prev => ({ ...prev, hours: checked }))}
-              >
-                Hours
-              </DropdownMenuCheckboxItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
+          <CustomColumnsManager
+            tableType="equipment"
+            visibleColumns={visibleColumns}
+            onVisibleColumnsChange={setVisibleColumns}
+          />
           <Button variant="ghost" size="icon" className="hover-chartreuse" onClick={handleExport} data-testid="button-export">
             <Download className="w-5 h-5" />
           </Button>
@@ -317,6 +295,13 @@ export default function EquipmentTable({ searchQuery, onViewEquipment }: Equipme
                 {visibleColumns.location && <TableHead>Location</TableHead>}
                 {visibleColumns.status && <TableHead>Status</TableHead>}
                 {visibleColumns.hours && <TableHead>Hours</TableHead>}
+                {customColumns.map(column => 
+                  visibleColumns[`custom_${column.id}`] && (
+                    <TableHead key={column.id} data-testid={`head-custom-${column.id}`}>
+                      {column.columnName}
+                    </TableHead>
+                  )
+                )}
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -346,6 +331,13 @@ export default function EquipmentTable({ searchQuery, onViewEquipment }: Equipme
                     <TableCell className="text-muted-foreground" data-testid={`text-equipment-hours-${eq.id}`}>
                       {eq.hours.toLocaleString()} hrs
                     </TableCell>
+                  )}
+                  {customColumns.map(column => 
+                    visibleColumns[`custom_${column.id}`] && (
+                      <TableCell key={column.id} className="text-muted-foreground" data-testid={`text-equipment-custom-${column.id}-${eq.id}`}>
+                        {eq.customData?.[column.id] || '-'}
+                      </TableCell>
+                    )
                   )}
                 </TableRow>
               ))}

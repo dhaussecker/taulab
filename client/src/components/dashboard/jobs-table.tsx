@@ -40,7 +40,8 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { ArrowUpDown, Eye, Download, Plus } from "lucide-react";
-import type { Job } from "@shared/schema";
+import type { Job, JobWithCustomData, CustomColumn } from "@shared/schema";
+import CustomColumnsManager from "./custom-columns-manager";
 import { cn } from "@/lib/utils";
 import { queryClient } from "@/lib/queryClient";
 
@@ -54,7 +55,7 @@ export default function JobsTable({ searchQuery, onViewReport }: JobsTableProps)
   const [sortBy, setSortBy] = useState<'name' | 'location' | 'status' | 'totalHours'>('name');
   const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('asc');
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
-  const [visibleColumns, setVisibleColumns] = useState({
+  const [visibleColumns, setVisibleColumns] = useState<{ [key: string]: boolean }>({
     name: true,
     location: true,
     status: true,
@@ -75,8 +76,12 @@ export default function JobsTable({ searchQuery, onViewReport }: JobsTableProps)
     contactEmail: ''
   });
 
-  const { data: jobs = [], isLoading } = useQuery<Job[]>({
-    queryKey: ["/api/jobs"],
+  const { data: jobs = [], isLoading } = useQuery<JobWithCustomData[]>({
+    queryKey: ["/api/jobs/with-custom-data"],
+  });
+
+  const { data: customColumns = [] } = useQuery<CustomColumn[]>({
+    queryKey: ["/api/custom-columns/jobs"],
   });
 
   const filteredJobs = jobs.filter(job => {
@@ -122,6 +127,7 @@ export default function JobsTable({ searchQuery, onViewReport }: JobsTableProps)
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/jobs'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/jobs/with-custom-data'] });
       setIsAddDialogOpen(false);
       setNewJob({
         name: '',
@@ -351,45 +357,11 @@ export default function JobsTable({ searchQuery, onViewReport }: JobsTableProps)
               </DropdownMenuContent>
             </DropdownMenu>
             
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="icon" className="hover-chartreuse" data-testid="button-view-fields-jobs">
-                  <Eye className="w-5 h-5" />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                <DropdownMenuCheckboxItem
-                  checked={visibleColumns.name}
-                  onCheckedChange={(checked) => setVisibleColumns(prev => ({ ...prev, name: checked }))}
-                >
-                  Name
-                </DropdownMenuCheckboxItem>
-                <DropdownMenuCheckboxItem
-                  checked={visibleColumns.location}
-                  onCheckedChange={(checked) => setVisibleColumns(prev => ({ ...prev, location: checked }))}
-                >
-                  Location
-                </DropdownMenuCheckboxItem>
-                <DropdownMenuCheckboxItem
-                  checked={visibleColumns.status}
-                  onCheckedChange={(checked) => setVisibleColumns(prev => ({ ...prev, status: checked }))}
-                >
-                  Status
-                </DropdownMenuCheckboxItem>
-                <DropdownMenuCheckboxItem
-                  checked={visibleColumns.totalHours}
-                  onCheckedChange={(checked) => setVisibleColumns(prev => ({ ...prev, totalHours: checked }))}
-                >
-                  Total Hours
-                </DropdownMenuCheckboxItem>
-                <DropdownMenuCheckboxItem
-                  checked={visibleColumns.actions}
-                  onCheckedChange={(checked) => setVisibleColumns(prev => ({ ...prev, actions: checked }))}
-                >
-                  Actions
-                </DropdownMenuCheckboxItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
+            <CustomColumnsManager
+              tableType="jobs"
+              visibleColumns={visibleColumns}
+              onVisibleColumnsChange={setVisibleColumns}
+            />
             <Button variant="ghost" size="icon" className="hover-chartreuse" onClick={handleExport} data-testid="button-export-jobs">
               <Download className="w-5 h-5" />
             </Button>
@@ -418,6 +390,13 @@ export default function JobsTable({ searchQuery, onViewReport }: JobsTableProps)
                 {visibleColumns.location && <TableHead>Location</TableHead>}
                 {visibleColumns.status && <TableHead>Status</TableHead>}
                 {visibleColumns.totalHours && <TableHead>Total Hours</TableHead>}
+                {customColumns.map(column => 
+                  visibleColumns[`custom_${column.id}`] && (
+                    <TableHead key={column.id} data-testid={`head-custom-${column.id}`}>
+                      {column.columnName}
+                    </TableHead>
+                  )
+                )}
                 {visibleColumns.actions && <TableHead>Actions</TableHead>}
               </TableRow>
             </TableHeader>
@@ -447,6 +426,13 @@ export default function JobsTable({ searchQuery, onViewReport }: JobsTableProps)
                     <TableCell className="text-muted-foreground" data-testid={`text-job-hours-${job.id}`}>
                       {job.totalHours} hrs
                     </TableCell>
+                  )}
+                  {customColumns.map(column => 
+                    visibleColumns[`custom_${column.id}`] && (
+                      <TableCell key={column.id} className="text-muted-foreground" data-testid={`text-job-custom-${column.id}-${job.id}`}>
+                        {job.customData?.[column.id] || '-'}
+                      </TableCell>
+                    )
                   )}
                   {visibleColumns.actions && (
                     <TableCell>
