@@ -28,6 +28,9 @@ export const jobs = pgTable("jobs", {
   endDate: text("end_date"),
   expectedEndDate: text("expected_end_date"),
   notes: text("notes"),
+  contactName: text("contact_name"),
+  contactPhone: text("contact_phone"),
+  contactEmail: text("contact_email"),
   createdAt: timestamp("created_at").defaultNow(),
 });
 

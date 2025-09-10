@@ -69,7 +69,10 @@ export default function JobsTable({ searchQuery, onViewReport }: JobsTableProps)
     totalHours: 0,
     startDate: '',
     expectedEndDate: '',
-    notes: ''
+    notes: '',
+    contactName: '',
+    contactPhone: '',
+    contactEmail: ''
   });
 
   const { data: jobs = [], isLoading } = useQuery<Job[]>({
@@ -127,7 +130,10 @@ export default function JobsTable({ searchQuery, onViewReport }: JobsTableProps)
         totalHours: 0,
         startDate: '',
         expectedEndDate: '',
-        notes: ''
+        notes: '',
+        contactName: '',
+        contactPhone: '',
+        contactEmail: ''
       });
     },
   });
@@ -264,6 +270,40 @@ export default function JobsTable({ searchQuery, onViewReport }: JobsTableProps)
                       value={newJob.expectedEndDate}
                       onChange={(e) => setNewJob(prev => ({ ...prev, expectedEndDate: e.target.value }))}
                       className="col-span-3"
+                    />
+                  </div>
+                  <div className="grid grid-cols-4 items-center gap-4">
+                    <Label htmlFor="job-contact-name" className="text-right">Contact Name</Label>
+                    <Input
+                      id="job-contact-name"
+                      value={newJob.contactName}
+                      onChange={(e) => setNewJob(prev => ({ ...prev, contactName: e.target.value }))}
+                      className="col-span-3"
+                      placeholder="Primary contact name"
+                      data-testid="input-contact-name"
+                    />
+                  </div>
+                  <div className="grid grid-cols-4 items-center gap-4">
+                    <Label htmlFor="job-contact-phone" className="text-right">Contact Phone</Label>
+                    <Input
+                      id="job-contact-phone"
+                      value={newJob.contactPhone}
+                      onChange={(e) => setNewJob(prev => ({ ...prev, contactPhone: e.target.value }))}
+                      className="col-span-3"
+                      placeholder="(306) 555-0123"
+                      data-testid="input-contact-phone"
+                    />
+                  </div>
+                  <div className="grid grid-cols-4 items-center gap-4">
+                    <Label htmlFor="job-contact-email" className="text-right">Contact Email</Label>
+                    <Input
+                      id="job-contact-email"
+                      type="email"
+                      value={newJob.contactEmail}
+                      onChange={(e) => setNewJob(prev => ({ ...prev, contactEmail: e.target.value }))}
+                      className="col-span-3"
+                      placeholder="contact@example.com"
+                      data-testid="input-contact-email"
                     />
                   </div>
                   <div className="grid grid-cols-4 items-center gap-4">

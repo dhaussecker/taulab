@@ -54,16 +54,6 @@ export default function JobReport({ jobId }: JobReportProps) {
     );
   }
 
-  const allWorkers = [...job.workers, ...job.equipment.map(eq => ({
-    id: eq.id,
-    jobId: eq.jobId,
-    name: eq.equipmentName,
-    hours: eq.hours,
-    startTime: eq.startTime,
-    endTime: eq.endTime,
-    createdAt: eq.createdAt
-  }))];
-
   return (
     <div 
       className={cn(
@@ -72,82 +62,168 @@ export default function JobReport({ jobId }: JobReportProps) {
       )}
       data-testid={`job-report-${jobId}`}
     >
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div className="space-y-6">
+        {/* Job Details Section */}
         <div>
           <h4 className="font-semibold mb-3" data-testid={`text-job-details-title-${jobId}`}>
             Job Details
           </h4>
-          <div className="space-y-2 text-sm text-muted-foreground">
-            <p data-testid={`text-job-start-date-${jobId}`}>
-              <span className="font-medium">Start Date:</span> {job.startDate}
-            </p>
-            {job.endDate ? (
-              <p data-testid={`text-job-end-date-${jobId}`}>
-                <span className="font-medium">Completed:</span> {job.endDate}
-              </p>
-            ) : (
-              <p data-testid={`text-job-expected-end-${jobId}`}>
-                <span className="font-medium">Expected End:</span> {job.expectedEndDate}
-              </p>
-            )}
+          <div className="bg-white dark:bg-gray-900 rounded-lg border border-border p-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+              <div className="space-y-2">
+                <p data-testid={`text-job-start-date-${jobId}`}>
+                  <span className="font-medium text-foreground">Start Date:</span> 
+                  <span className="text-muted-foreground ml-1">{job.startDate}</span>
+                </p>
+                {job.endDate ? (
+                  <p data-testid={`text-job-end-date-${jobId}`}>
+                    <span className="font-medium text-foreground">Completed:</span> 
+                    <span className="text-muted-foreground ml-1">{job.endDate}</span>
+                  </p>
+                ) : (
+                  <p data-testid={`text-job-expected-end-${jobId}`}>
+                    <span className="font-medium text-foreground">Expected End:</span> 
+                    <span className="text-muted-foreground ml-1">{job.expectedEndDate}</span>
+                  </p>
+                )}
+                <p data-testid={`text-job-location-${jobId}`}>
+                  <span className="font-medium text-foreground">Location:</span> 
+                  <span className="text-muted-foreground ml-1">{job.location}</span>
+                </p>
+              </div>
+              <div className="space-y-2">
+                {job.contactName && (
+                  <p data-testid={`text-job-contact-name-${jobId}`}>
+                    <span className="font-medium text-foreground">Contact:</span> 
+                    <span className="text-muted-foreground ml-1">{job.contactName}</span>
+                  </p>
+                )}
+                {job.contactPhone && (
+                  <p data-testid={`text-job-contact-phone-${jobId}`}>
+                    <span className="font-medium text-foreground">Phone:</span> 
+                    <span className="text-muted-foreground ml-1">{job.contactPhone}</span>
+                  </p>
+                )}
+                {job.contactEmail && (
+                  <p data-testid={`text-job-contact-email-${jobId}`}>
+                    <span className="font-medium text-foreground">Email:</span> 
+                    <span className="text-muted-foreground ml-1">{job.contactEmail}</span>
+                  </p>
+                )}
+              </div>
+            </div>
             {job.notes && (
-              <p data-testid={`text-job-notes-${jobId}`}>
-                <span className="font-medium">Notes:</span> {job.notes}
-              </p>
+              <div className="mt-4 pt-4 border-t border-border">
+                <p data-testid={`text-job-notes-${jobId}`}>
+                  <span className="font-medium text-foreground">Notes:</span> 
+                  <span className="text-muted-foreground ml-1">{job.notes}</span>
+                </p>
+              </div>
             )}
           </div>
         </div>
-        
-        <div>
-          <div className="flex items-center justify-between mb-3">
-            <h4 className="font-semibold" data-testid={`text-workers-equipment-title-${jobId}`}>
-              Workers & Equipment
-            </h4>
-            <Button
-              onClick={handleExport}
-              size="sm"
-              className="bg-chartreuse text-accent-foreground hover:bg-chartreuse/80 transition-colors"
-              data-testid={`button-export-job-report-${jobId}`}
-            >
-              <Download className="w-4 h-4 mr-1" />
-              Export CSV
-            </Button>
-          </div>
-          
-          <div className="border border-border rounded-lg overflow-hidden">
-            <Table>
-              <TableHeader>
-                <TableRow className="bg-muted">
-                  <TableHead className="text-left py-2 px-3 font-medium text-sm">Name</TableHead>
-                  <TableHead className="text-left py-2 px-3 font-medium text-sm">Hours</TableHead>
-                  <TableHead className="text-left py-2 px-3 font-medium text-sm">Start</TableHead>
-                  <TableHead className="text-left py-2 px-3 font-medium text-sm">End</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {allWorkers.map((worker, index) => (
-                  <TableRow 
-                    key={worker.id} 
-                    className={index !== allWorkers.length - 1 ? "border-b border-border" : ""}
-                    data-testid={`row-worker-${worker.id}`}
-                  >
-                    <TableCell className="py-2 px-3 text-sm" data-testid={`text-worker-name-${worker.id}`}>
-                      {worker.name}
-                    </TableCell>
-                    <TableCell className="py-2 px-3 text-sm" data-testid={`text-worker-hours-${worker.id}`}>
-                      {worker.hours}
-                    </TableCell>
-                    <TableCell className="py-2 px-3 text-sm" data-testid={`text-worker-start-${worker.id}`}>
-                      {worker.startTime}
-                    </TableCell>
-                    <TableCell className="py-2 px-3 text-sm" data-testid={`text-worker-end-${worker.id}`}>
-                      {worker.endTime}
-                    </TableCell>
+
+        {/* Workers Section */}
+        {job.workers && job.workers.length > 0 && (
+          <div>
+            <div className="flex items-center justify-between mb-3">
+              <h4 className="font-semibold" data-testid={`text-workers-title-${jobId}`}>
+                Workers ({job.workers.length})
+              </h4>
+            </div>
+            <div className="bg-white dark:bg-gray-900 rounded-lg border border-border overflow-hidden">
+              <Table>
+                <TableHeader>
+                  <TableRow className="bg-muted">
+                    <TableHead className="text-left py-2 px-3 font-medium text-sm">Name</TableHead>
+                    <TableHead className="text-left py-2 px-3 font-medium text-sm">Hours</TableHead>
+                    <TableHead className="text-left py-2 px-3 font-medium text-sm">Start Time</TableHead>
+                    <TableHead className="text-left py-2 px-3 font-medium text-sm">End Time</TableHead>
                   </TableRow>
-                ))}
-              </TableBody>
-            </Table>
+                </TableHeader>
+                <TableBody>
+                  {job.workers.map((worker, index) => (
+                    <TableRow 
+                      key={worker.id} 
+                      className={index !== job.workers.length - 1 ? "border-b border-border" : ""}
+                      data-testid={`row-worker-${worker.id}`}
+                    >
+                      <TableCell className="py-2 px-3 text-sm font-medium" data-testid={`text-worker-name-${worker.id}`}>
+                        {worker.name}
+                      </TableCell>
+                      <TableCell className="py-2 px-3 text-sm text-muted-foreground" data-testid={`text-worker-hours-${worker.id}`}>
+                        {worker.hours}h
+                      </TableCell>
+                      <TableCell className="py-2 px-3 text-sm text-muted-foreground" data-testid={`text-worker-start-${worker.id}`}>
+                        {worker.startTime}
+                      </TableCell>
+                      <TableCell className="py-2 px-3 text-sm text-muted-foreground" data-testid={`text-worker-end-${worker.id}`}>
+                        {worker.endTime}
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
           </div>
+        )}
+
+        {/* Equipment Section */}
+        {job.equipment && job.equipment.length > 0 && (
+          <div>
+            <div className="flex items-center justify-between mb-3">
+              <h4 className="font-semibold" data-testid={`text-equipment-title-${jobId}`}>
+                Equipment ({job.equipment.length})
+              </h4>
+            </div>
+            <div className="bg-white dark:bg-gray-900 rounded-lg border border-border overflow-hidden">
+              <Table>
+                <TableHeader>
+                  <TableRow className="bg-muted">
+                    <TableHead className="text-left py-2 px-3 font-medium text-sm">Equipment</TableHead>
+                    <TableHead className="text-left py-2 px-3 font-medium text-sm">Hours</TableHead>
+                    <TableHead className="text-left py-2 px-3 font-medium text-sm">Start Time</TableHead>
+                    <TableHead className="text-left py-2 px-3 font-medium text-sm">End Time</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {job.equipment.map((eq, index) => (
+                    <TableRow 
+                      key={eq.id} 
+                      className={index !== job.equipment.length - 1 ? "border-b border-border" : ""}
+                      data-testid={`row-equipment-${eq.id}`}
+                    >
+                      <TableCell className="py-2 px-3 text-sm font-medium" data-testid={`text-equipment-name-${eq.id}`}>
+                        {eq.equipmentName}
+                      </TableCell>
+                      <TableCell className="py-2 px-3 text-sm text-muted-foreground" data-testid={`text-equipment-hours-${eq.id}`}>
+                        {eq.hours}h
+                      </TableCell>
+                      <TableCell className="py-2 px-3 text-sm text-muted-foreground" data-testid={`text-equipment-start-${eq.id}`}>
+                        {eq.startTime}
+                      </TableCell>
+                      <TableCell className="py-2 px-3 text-sm text-muted-foreground" data-testid={`text-equipment-end-${eq.id}`}>
+                        {eq.endTime}
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
+          </div>
+        )}
+
+        {/* Export Button */}
+        <div className="flex justify-end">
+          <Button
+            onClick={handleExport}
+            size="sm"
+            className="bg-chartreuse text-accent-foreground hover:bg-chartreuse/80 transition-colors"
+            data-testid={`button-export-job-report-${jobId}`}
+          >
+            <Download className="w-4 h-4 mr-1" />
+            Export CSV
+          </Button>
         </div>
       </div>
     </div>

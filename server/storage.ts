@@ -158,6 +158,9 @@ export class MemStorage implements IStorage {
         expectedEndDate: "2024-04-02",
         endDate: null,
         notes: "Foundation work for new 12-story office building. Requires precision excavation to 4.5m depth.",
+        contactName: "Sarah Johnson",
+        contactPhone: "(306) 555-0123",
+        contactEmail: "sarah.johnson@cityplanning.sk.ca",
         createdAt: new Date()
       },
       {
@@ -170,6 +173,9 @@ export class MemStorage implements IStorage {
         expectedEndDate: "2024-03-28",
         endDate: null,
         notes: "Delayed due to weather conditions and concrete supplier shortage.",
+        contactName: "Mike Thompson",
+        contactPhone: "(306) 555-0456",
+        contactEmail: "m.thompson@bridgeworks.ca",
         createdAt: new Date()
       },
       {
@@ -182,6 +188,9 @@ export class MemStorage implements IStorage {
         expectedEndDate: "2024-03-10",
         endDate: "2024-03-10",
         notes: "Site preparation completed on schedule. All environmental checks passed.",
+        contactName: "Dr. Jennifer Lee",
+        contactPhone: "(306) 555-0789",
+        contactEmail: "j.lee@innovationplace.ca",
         createdAt: new Date()
       },
       {
@@ -194,6 +203,9 @@ export class MemStorage implements IStorage {
         expectedEndDate: "2024-04-15",
         endDate: null,
         notes: "Structural steel installation for multi-family residential complex.",
+        contactName: "Robert Chen",
+        contactPhone: "(306) 555-0234",
+        contactEmail: "r.chen@willowgrove.dev",
         createdAt: new Date()
       },
       {
@@ -206,6 +218,9 @@ export class MemStorage implements IStorage {
         expectedEndDate: "2024-04-20",
         endDate: null,
         notes: "Major road resurfacing project. Working nights to minimize traffic disruption.",
+        contactName: "Lisa Martinez",
+        contactPhone: "(306) 555-0567",
+        contactEmail: "l.martinez@saskatoon.ca",
         createdAt: new Date()
       },
       {
@@ -218,6 +233,9 @@ export class MemStorage implements IStorage {
         expectedEndDate: "2024-06-30",
         endDate: null,
         notes: "Major runway extension project to accommodate larger aircraft.",
+        contactName: "Captain Dave Wilson",
+        contactPhone: "(306) 555-0890",
+        contactEmail: "d.wilson@yxeairport.ca",
         createdAt: new Date()
       },
       {
@@ -230,6 +248,9 @@ export class MemStorage implements IStorage {
         expectedEndDate: "2024-04-05",
         endDate: null,
         notes: "Delayed due to unexpected heritage pipe discoveries requiring specialized removal.",
+        contactName: "Patricia Brown",
+        contactPhone: "(306) 555-0345",
+        contactEmail: "p.brown@saskatoonwater.ca",
         createdAt: new Date()
       },
       {
@@ -242,6 +263,9 @@ export class MemStorage implements IStorage {
         expectedEndDate: "2024-03-15",
         endDate: "2024-03-12",
         notes: "Completed 3 days ahead of schedule. Excellent weather conditions.",
+        contactName: "James Park",
+        contactPhone: "(306) 555-0678",
+        contactEmail: "j.park@midtownplaza.ca",
         createdAt: new Date()
       },
       {
@@ -254,6 +278,9 @@ export class MemStorage implements IStorage {
         expectedEndDate: "2024-05-15",
         endDate: null,
         notes: "Large-scale warehouse construction for agricultural equipment storage.",
+        contactName: "Amanda White",
+        contactPhone: "(306) 555-0901",
+        contactEmail: "a.white@northindustrial.ca",
         createdAt: new Date()
       },
       {
@@ -266,6 +293,9 @@ export class MemStorage implements IStorage {
         expectedEndDate: "2024-02-01",
         endDate: "2024-01-28",
         notes: "Routine bridge inspection and minor structural repairs completed successfully.",
+        contactName: "Tom Anderson",
+        contactPhone: "(306) 555-0123",
+        contactEmail: "t.anderson@highways.gov.sk.ca",
         createdAt: new Date()
       }
     ];
