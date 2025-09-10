@@ -153,6 +153,51 @@ export default function JobReport({ jobId }: JobReportProps) {
           </div>
         </div>
 
+        {/* Workers Section */}
+        {job && job.workers && job.workers.length > 0 && (
+          <div>
+            <div className="flex items-center justify-between mb-3">
+              <h4 className="font-semibold" data-testid={`text-workers-title-${jobId}`}>
+                Workers ({job.workers.length})
+              </h4>
+            </div>
+            <div className="bg-white dark:bg-gray-900 rounded-lg border border-border overflow-hidden">
+              <Table>
+                <TableHeader>
+                  <TableRow className="bg-muted">
+                    <TableHead className="text-left py-2 px-3 font-medium text-sm">Name</TableHead>
+                    <TableHead className="text-left py-2 px-3 font-medium text-sm">Hours</TableHead>
+                    <TableHead className="text-left py-2 px-3 font-medium text-sm">Start Time</TableHead>
+                    <TableHead className="text-left py-2 px-3 font-medium text-sm">End Time</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {job.workers.map((worker, index) => (
+                    <TableRow 
+                      key={worker.id} 
+                      className={index !== job.workers.length - 1 ? "border-b border-border" : ""}
+                      data-testid={`row-worker-${worker.id}`}
+                    >
+                      <TableCell className="py-2 px-3 text-sm font-medium" data-testid={`text-worker-name-${worker.id}`}>
+                        {worker.name}
+                      </TableCell>
+                      <TableCell className="py-2 px-3 text-sm text-muted-foreground" data-testid={`text-worker-hours-${worker.id}`}>
+                        {worker.hours}h
+                      </TableCell>
+                      <TableCell className="py-2 px-3 text-sm text-muted-foreground" data-testid={`text-worker-start-${worker.id}`}>
+                        {formatDateTime(worker.startTime)}
+                      </TableCell>
+                      <TableCell className="py-2 px-3 text-sm text-muted-foreground" data-testid={`text-worker-end-${worker.id}`}>
+                        {formatDateTime(worker.endTime)}
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
+          </div>
+        )}
+
         {/* Equipment Section */}
         {job && job.equipment && job.equipment.length > 0 && (
           <div>
