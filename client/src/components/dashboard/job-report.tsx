@@ -80,6 +80,19 @@ export default function JobReport({ jobId }: JobReportProps) {
       data-testid={`job-report-${jobId}`}
     >
       <div className="space-y-6">
+        {/* Export Button */}
+        <div className="flex justify-end">
+          <Button
+            onClick={handleExport}
+            size="sm"
+            className="bg-chartreuse text-accent-foreground hover:bg-chartreuse/80 transition-colors"
+            data-testid={`button-export-job-report-${jobId}`}
+          >
+            <Download className="w-4 h-4 mr-1" />
+            Export CSV
+          </Button>
+        </div>
+
         {/* Job Details Section */}
         <div>
           <h4 className="font-semibold mb-3" data-testid={`text-job-details-title-${jobId}`}>
@@ -184,19 +197,6 @@ export default function JobReport({ jobId }: JobReportProps) {
             </div>
           </div>
         )}
-
-        {/* Export Button */}
-        <div className="flex justify-end mt-6 mb-4">
-          <Button
-            onClick={handleExport}
-            size="sm"
-            className="bg-chartreuse text-accent-foreground hover:bg-chartreuse/80 transition-colors"
-            data-testid={`button-export-job-report-${jobId}`}
-          >
-            <Download className="w-4 h-4 mr-1" />
-            Export CSV
-          </Button>
-        </div>
       </div>
     </div>
   );
