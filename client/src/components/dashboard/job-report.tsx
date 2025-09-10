@@ -186,7 +186,7 @@ export default function JobReport({ jobId }: JobReportProps) {
         )}
 
         {/* Export Button */}
-        <div className="flex justify-end">
+        <div className="flex justify-end mt-6 mb-4">
           <Button
             onClick={handleExport}
             size="sm"
