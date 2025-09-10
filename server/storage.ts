@@ -11,6 +11,7 @@ import {
   type CustomColumnData,
   type EquipmentWithCustomData,
   type JobWithCustomData,
+  type CustomView,
   type InsertUser,
   type InsertEquipment,
   type InsertJob,
@@ -18,7 +19,8 @@ import {
   type InsertJobEquipment,
   type InsertMaintenanceRecord,
   type InsertCustomColumn,
-  type InsertCustomColumnData
+  type InsertCustomColumnData,
+  type InsertCustomView
 } from "@shared/schema";
 import { randomUUID } from "crypto";
 
@@ -62,6 +64,12 @@ export interface IStorage {
   getCustomColumnData(recordId: string): Promise<CustomColumnData[]>;
   setCustomColumnData(data: InsertCustomColumnData): Promise<CustomColumnData>;
   
+  // Custom view methods
+  getCustomViews(tableType: 'equipment' | 'jobs'): Promise<CustomView[]>;
+  createCustomView(view: InsertCustomView): Promise<CustomView>;
+  updateCustomView(id: string, updates: Partial<CustomView>): Promise<CustomView>;
+  deleteCustomView(id: string): Promise<void>;
+  
   // Enhanced methods with custom data
   getAllEquipmentWithCustomData(): Promise<EquipmentWithCustomData[]>;
   getAllJobsWithCustomData(): Promise<JobWithCustomData[]>;
@@ -75,6 +83,7 @@ export class MemStorage implements IStorage {
   private jobEquipment: Map<string, JobEquipment> = new Map();
   private customColumns: Map<string, CustomColumn> = new Map();
   private customColumnData: Map<string, CustomColumnData> = new Map();
+  private customViews: Map<string, CustomView> = new Map();
   private maintenanceRecords: Map<string, MaintenanceRecord> = new Map();
 
   constructor() {
@@ -608,6 +617,40 @@ export class MemStorage implements IStorage {
       this.customColumnData.set(id, data);
       return data;
     }
+  }
+
+  // Custom view methods
+  async getCustomViews(tableType: 'equipment' | 'jobs'): Promise<CustomView[]> {
+    return Array.from(this.customViews.values())
+      .filter(view => view.tableType === tableType)
+      .sort((a, b) => (b.createdAt?.getTime() || 0) - (a.createdAt?.getTime() || 0));
+  }
+
+  async createCustomView(view: InsertCustomView): Promise<CustomView> {
+    const id = randomUUID();
+    const newView: CustomView = {
+      ...view,
+      id,
+      createdAt: new Date(),
+    };
+    
+    this.customViews.set(id, newView);
+    return newView;
+  }
+
+  async updateCustomView(id: string, updates: Partial<CustomView>): Promise<CustomView> {
+    const existingView = this.customViews.get(id);
+    if (!existingView) {
+      throw new Error(`Custom view with id ${id} not found`);
+    }
+    
+    const updatedView = { ...existingView, ...updates };
+    this.customViews.set(id, updatedView);
+    return updatedView;
+  }
+
+  async deleteCustomView(id: string): Promise<void> {
+    this.customViews.delete(id);
   }
 
   // Enhanced methods with custom data

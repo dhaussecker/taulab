@@ -147,6 +147,26 @@ export type CustomColumnData = typeof customColumnData.$inferSelect;
 export type InsertCustomColumn = z.infer<typeof insertCustomColumnSchema>;
 export type InsertCustomColumnData = z.infer<typeof insertCustomColumnDataSchema>;
 
+// Custom views for saving filtered table configurations
+export const customViews = pgTable("custom_views", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  name: text("name").notNull(),
+  tableType: text("table_type").notNull(), // 'equipment' or 'jobs'
+  filters: text("filters").notNull(), // JSON string of filter configuration
+  columnVisibility: text("column_visibility"), // JSON string of column visibility settings
+  sortBy: text("sort_by"),
+  sortOrder: text("sort_order"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const insertCustomViewSchema = createInsertSchema(customViews).omit({
+  id: true,
+  createdAt: true,
+});
+
+export type CustomView = typeof customViews.$inferSelect;
+export type InsertCustomView = z.infer<typeof insertCustomViewSchema>;
+
 // Extended types for frontend
 export type JobWithDetails = Job & {
   workers: JobWorker[];
