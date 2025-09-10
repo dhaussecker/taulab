@@ -476,7 +476,10 @@ export class MemStorage implements IStorage {
       createdAt: new Date(),
       endDate: insertJob.endDate || null,
       expectedEndDate: insertJob.expectedEndDate || null,
-      notes: insertJob.notes || null
+      notes: insertJob.notes || null,
+      contactName: insertJob.contactName || null,
+      contactPhone: insertJob.contactPhone || null,
+      contactEmail: insertJob.contactEmail || null
     };
     this.jobs.set(id, job);
     return job;
@@ -563,6 +566,8 @@ export class MemStorage implements IStorage {
       ...insertColumn, 
       id, 
       createdAt: new Date(),
+      columnType: insertColumn.columnType || 'text',
+      columnOrder: insertColumn.columnOrder || 0,
       isVisible: insertColumn.isVisible ?? 1
     };
     this.customColumns.set(id, column);
@@ -581,11 +586,11 @@ export class MemStorage implements IStorage {
   async deleteCustomColumn(id: string): Promise<void> {
     this.customColumns.delete(id);
     // Also delete all associated data
-    for (const [dataId, data] of this.customColumnData.entries()) {
-      if (data.columnId === id) {
-        this.customColumnData.delete(dataId);
-      }
-    }
+    const entriesToDelete = Array.from(this.customColumnData.entries())
+      .filter(([_, data]) => data.columnId === id)
+      .map(([dataId]) => dataId);
+    
+    entriesToDelete.forEach(dataId => this.customColumnData.delete(dataId));
   }
 
   // Custom column data methods
@@ -602,7 +607,7 @@ export class MemStorage implements IStorage {
     if (existingDataId) {
       // Update existing data
       const existingData = this.customColumnData.get(existingDataId)!;
-      const updatedData = { ...existingData, value: insertData.value };
+      const updatedData = { ...existingData, value: insertData.value || null };
       this.customColumnData.set(existingDataId, updatedData);
       return updatedData;
     } else {
@@ -632,6 +637,9 @@ export class MemStorage implements IStorage {
       ...view,
       id,
       createdAt: new Date(),
+      columnVisibility: view.columnVisibility || null,
+      sortBy: view.sortBy || null,
+      sortOrder: view.sortOrder || null
     };
     
     this.customViews.set(id, newView);
