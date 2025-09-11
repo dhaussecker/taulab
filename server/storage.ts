@@ -360,6 +360,9 @@ export class MemStorage implements IStorage {
     // Seed job equipment
     const jobEquipmentData: JobEquipment[] = [
       { id: "je1", jobId: "job1", equipmentId: "eq1", hours: 38, startTime: "2024-03-15T07:30:00", endTime: "2024-03-20T15:00:00", createdAt: new Date() },
+      { id: "je15", jobId: "job1", equipmentId: "eq2", hours: 45, startTime: "2024-03-16T08:00:00", endTime: "2024-03-22T16:00:00", createdAt: new Date() },
+      { id: "je16", jobId: "job1", equipmentId: "eq4", hours: 52, startTime: "2024-03-17T07:00:00", endTime: "2024-03-25T15:00:00", createdAt: new Date() },
+      { id: "je17", jobId: "job1", equipmentId: "eq5", hours: 36, startTime: "2024-03-20T09:00:00", endTime: "2024-03-26T17:00:00", createdAt: new Date() },
       { id: "je2", jobId: "job2", equipmentId: "eq5", hours: 31, startTime: "2024-03-20T06:30:00", endTime: "2024-03-24T13:30:00", createdAt: new Date() },
       { id: "je3", jobId: "job3", equipmentId: "eq4", hours: 142, startTime: "2024-02-01T07:30:00", endTime: "2024-03-05T15:30:00", createdAt: new Date() },
       { id: "je4", jobId: "job4", equipmentId: "eq3", hours: 28, startTime: "2024-03-25T08:00:00", endTime: "2024-03-28T14:00:00", createdAt: new Date() },
