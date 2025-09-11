@@ -188,7 +188,7 @@ export class MemStorage implements IStorage {
         startDate: "2024-03-15",
         expectedEndDate: "2024-04-02",
         endDate: null,
-        notes: "Foundation work for new 12-story office building. Requires precision excavation to 4.5m depth.",
+        notes: null,
         contactName: "Sarah Johnson",
         contactPhone: "(306) 555-0123",
         contactEmail: "sarah.johnson@cityplanning.sk.ca",
