@@ -1,0 +1,788 @@
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TAUlab Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+    tailwind.config = {
+        theme: {
+            extend: {
+                borderRadius: {
+                    lg: "var(--radius)",
+                    md: "calc(var(--radius) - 2px)",
+                    sm: "calc(var(--radius) - 4px)",
+                },
+                colors: {
+                    background: "var(--background)",
+                    foreground: "var(--foreground)",
+                    primary: {
+                        DEFAULT: "var(--primary)",
+                        foreground: "var(--primary-foreground)",
+                    },
+                    secondary: {
+                        DEFAULT: "var(--secondary)",
+                        foreground: "var(--secondary-foreground)",
+                    },
+                    muted: {
+                        DEFAULT: "var(--muted)",
+                        foreground: "var(--muted-foreground)",
+                    },
+                    accent: {
+                        DEFAULT: "var(--accent)",
+                        foreground: "var(--accent-foreground)",
+                    },
+                    border: "var(--border)",
+                    chartreuse: "#E5F45D",
+                    orangeZest: "#DC6F3D",
+                    deepIndigo: "#1B2C50",
+                    offWhite: "#FAF9F8"
+                },
+                fontFamily: {
+                    sans: ["Inter", "sans-serif"],
+                }
+            },
+        }
+    };
+    </script>
+    <style>
+        :root {
+            --background: #FAF9F8;
+            --foreground: #1a1a1a;
+            --primary: #1B2C50;
+            --primary-foreground: #ffffff;
+            --secondary: #f1f5f9;
+            --secondary-foreground: #0f172a;
+            --muted: #f8fafc;
+            --muted-foreground: #64748b;
+            --accent: #E5F45D;
+            --accent-foreground: #1a1a1a;
+            --border: #e2e8f0;
+            --radius: 0.5rem;
+        }
+        
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+        
+        body {
+            background-color: #FAF9F8;
+        }
+        
+        .status-close-maintenance { background-color: #FEE2E2; }
+        .status-near-maintenance { background-color: #FEF9C3; }
+        .status-active { background-color: #DCFCE7; }
+        .status-complete { background-color: #F3F4F6; }
+        .status-delayed { background-color: #FFEDD5; }
+        
+        .tab-active {
+            background-color: rgba(229, 244, 93, 0.1);
+            border-left: 3px solid #E5F45D;
+        }
+        
+        .hover-chartreuse:hover {
+            background-color: rgba(229, 244, 93, 0.1);
+        }
+        
+        .table-row:hover {
+            background-color: rgba(229, 244, 93, 0.05);
+        }
+        
+        .map-container {
+            position: relative;
+            background: linear-gradient(135deg, #e0e7ff 0%, #c7d2fe 100%);
+            border-radius: 8px;
+        }
+        
+        .equipment-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            position: absolute;
+            border: 2px solid white;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .job-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            position: absolute;
+            border: 1px solid white;
+        }
+        
+        .expanded-details {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease-out;
+        }
+        
+        .expanded-details.open {
+            max-height: 400px;
+            transition: max-height 0.3s ease-in;
+        }
+    </style>
+</head>
+<body class="bg-offWhite text-foreground">
+    <!-- @COMPONENT: MainDashboard -->
+    <div class="flex h-screen">
+        <!-- @COMPONENT: Sidebar -->
+        <div class="w-64 bg-deepIndigo text-white flex flex-col">
+            <!-- Logo Section -->
+            <div class="p-6 border-b border-blue-700/30">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 bg-white rounded-lg flex items-center justify-center">
+                        <img src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iNDAiIHZpZXdCb3g9IjAgMCA0MCA0MCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHJlY3Qgd2lkdGg9IjQwIiBoZWlnaHQ9IjQwIiByeD0iOCIgZmlsbD0iIzFCMkM1MCIvPgo8dGV4dCB4PSIyMCIgeT0iMjYiIGZvbnQtZmFtaWx5PSJJbnRlciIgZm9udC13ZWlnaHQ9IjcwMCIgZm9udC1zaXplPSIxNCIgZmlsbD0id2hpdGUiIHRleHQtYW5jaG9yPSJtaWRkbGUiPlQ8L3RleHQ+Cjwvc3ZnPgo=" alt="TAUlab Logo" class="w-6 h-6" data-mock="true" />
+                    </div>
+                    <span class="text-xl font-bold">TAUlab</span>
+                </div>
+            </div>
+            
+            <!-- Navigation -->
+            <nav class="flex-1 p-4">
+                <div class="space-y-2">
+                    <button data-tab="map" class="nav-tab w-full text-left px-4 py-3 rounded-lg hover-chartreuse transition-colors duration-200">
+                        <span class="font-medium">Map</span>
+                    </button>
+                    <button data-tab="equipment" class="nav-tab w-full text-left px-4 py-3 rounded-lg hover-chartreuse transition-colors duration-200">
+                        <span class="font-medium">Equipment</span>
+                    </button>
+                    <button data-tab="jobs" class="nav-tab tab-active w-full text-left px-4 py-3 rounded-lg transition-colors duration-200">
+                        <span class="font-medium">Jobs</span>
+                    </button>
+                </div>
+            </nav>
+        </div>
+        <!-- @END_COMPONENT: Sidebar -->
+        
+        <!-- @COMPONENT: MainContent -->
+        <div class="flex-1 flex flex-col overflow-hidden">
+            <!-- Search Bar -->
+            <div class="p-6 border-b border-border bg-white">
+                <div class="relative max-w-md">
+                    <input 
+                        type="text" 
+                        placeholder="Search job or equipment..." 
+                        class="w-full pl-10 pr-4 py-3 border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-chartreuse focus:border-transparent bg-white"
+                        data-mock="true"
+                    />
+                    <svg class="absolute left-3 top-3.5 h-5 w-5 text-muted-foreground" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                    </svg>
+                </div>
+            </div>
+            
+            <!-- Content Area -->
+            <div class="flex-1 overflow-auto p-6">
+                <!-- @COMPONENT: MapView -->
+                <div id="map-view" class="tab-content hidden">
+                    <div class="bg-white rounded-lg border border-border p-6">
+                        <h2 class="text-2xl font-semibold mb-6">Equipment & Job Locations</h2>
+                        <div class="map-container h-96 p-4 relative">
+                            <!-- Equipment dots -->
+                            <div class="equipment-dot bg-blue-500" style="top: 20%; left: 15%" title="Excavator #1"></div>
+                            <div class="equipment-dot bg-green-500" style="top: 35%; left: 60%" title="Drill #2"></div>
+                            <div class="equipment-dot bg-yellow-500" style="top: 70%; left: 25%" title="Crane #1"></div>
+                            <div class="equipment-dot bg-red-500" style="top: 45%; left: 80%" title="Loader #3"></div>
+                            
+                            <!-- Job dots -->
+                            <div class="job-dot bg-chartreuse" style="top: 30%; left: 20%" title="Site Alpha"></div>
+                            <div class="job-dot bg-orangeZest" style="top: 60%; left: 70%" title="Site Beta"></div>
+                            <div class="job-dot bg-chartreuse" style="top: 50%; left: 40%" title="Site Gamma"></div>
+                            
+                            <!-- Legend -->
+                            <div class="absolute bottom-4 left-4 bg-white p-3 rounded-lg shadow-sm border">
+                                <div class="space-y-2 text-sm">
+                                    <div class="flex items-center space-x-2">
+                                        <div class="w-3 h-3 bg-blue-500 rounded-full"></div>
+                                        <span>Equipment</span>
+                                    </div>
+                                    <div class="flex items-center space-x-2">
+                                        <div class="w-3 h-3 bg-chartreuse rounded-full"></div>
+                                        <span>Active Jobs</span>
+                                    </div>
+                                    <div class="flex items-center space-x-2">
+                                        <div class="w-3 h-3 bg-orangeZest rounded-full"></div>
+                                        <span>Delayed Jobs</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- @END_COMPONENT: MapView -->
+                
+                <!-- @COMPONENT: EquipmentTable -->
+                <div id="equipment-view" class="tab-content hidden">
+                    <div class="bg-white rounded-lg border border-border">
+                        <!-- Table Header -->
+                        <div class="flex items-center justify-between p-6 border-b border-border">
+                            <h2 class="text-2xl font-semibold">Equipment</h2>
+                            <div class="flex items-center space-x-2">
+                                <button class="p-2 hover-chartreuse rounded-lg transition-colors" title="Sort">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4"></path>
+                                    </svg>
+                                </button>
+                                <button class="p-2 hover-chartreuse rounded-lg transition-colors" title="Show/Hide Fields">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                                    </svg>
+                                </button>
+                                <button class="p-2 hover-chartreuse rounded-lg transition-colors" title="Export CSV">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <!-- Table -->
+                        <div class="overflow-x-auto">
+                            <table class="w-full">
+                                <thead class="bg-muted">
+                                    <tr>
+                                        <th class="text-left py-4 px-6 font-medium text-muted-foreground">Name</th>
+                                        <th class="text-left py-4 px-6 font-medium text-muted-foreground">Location</th>
+                                        <th class="text-left py-4 px-6 font-medium text-muted-foreground">Status</th>
+                                        <th class="text-left py-4 px-6 font-medium text-muted-foreground">Hours</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr class="table-row border-b border-border status-close-maintenance" data-mock="true">
+                                        <td class="py-4 px-6 font-medium">Excavator CAT 320</td>
+                                        <td class="py-4 px-6 text-muted-foreground">Site Alpha - Zone 3</td>
+                                        <td class="py-4 px-6">
+                                            <span class="px-3 py-1 rounded-full text-sm bg-red-100 text-red-800">Close to maintenance</span>
+                                        </td>
+                                        <td class="py-4 px-6 text-muted-foreground">1,847 hrs</td>
+                                    </tr>
+                                    <tr class="table-row border-b border-border" data-mock="true">
+                                        <td class="py-4 px-6 font-medium">Drill Rig DR-40</td>
+                                        <td class="py-4 px-6 text-muted-foreground">Site Beta - Zone 1</td>
+                                        <td class="py-4 px-6">
+                                            <span class="px-3 py-1 rounded-full text-sm bg-green-100 text-green-800">Operational</span>
+                                        </td>
+                                        <td class="py-4 px-6 text-muted-foreground">923 hrs</td>
+                                    </tr>
+                                    <tr class="table-row border-b border-border status-near-maintenance" data-mock="true">
+                                        <td class="py-4 px-6 font-medium">Crane TC-6013</td>
+                                        <td class="py-4 px-6 text-muted-foreground">Site Gamma - Zone 2</td>
+                                        <td class="py-4 px-6">
+                                            <span class="px-3 py-1 rounded-full text-sm bg-yellow-100 text-yellow-800">Near maintenance</span>
+                                        </td>
+                                        <td class="py-4 px-6 text-muted-foreground">1,654 hrs</td>
+                                    </tr>
+                                    <tr class="table-row border-b border-border" data-mock="true">
+                                        <td class="py-4 px-6 font-medium">Loader WL-544</td>
+                                        <td class="py-4 px-6 text-muted-foreground">Site Delta - Zone 4</td>
+                                        <td class="py-4 px-6">
+                                            <span class="px-3 py-1 rounded-full text-sm bg-green-100 text-green-800">Operational</span>
+                                        </td>
+                                        <td class="py-4 px-6 text-muted-foreground">756 hrs</td>
+                                    </tr>
+                                    <tr class="table-row" data-mock="true">
+                                        <td class="py-4 px-6 font-medium">Compactor CC-24</td>
+                                        <td class="py-4 px-6 text-muted-foreground">Site Alpha - Zone 1</td>
+                                        <td class="py-4 px-6">
+                                            <span class="px-3 py-1 rounded-full text-sm bg-green-100 text-green-800">Operational</span>
+                                        </td>
+                                        <td class="py-4 px-6 text-muted-foreground">412 hrs</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                <!-- @END_COMPONENT: EquipmentTable -->
+                
+                <!-- @COMPONENT: JobsTable -->
+                <div id="jobs-view" class="tab-content">
+                    <div class="bg-white rounded-lg border border-border">
+                        <!-- Table Header with Sub-tabs -->
+                        <div class="p-6 border-b border-border">
+                            <div class="flex items-center justify-between mb-4">
+                                <h2 class="text-2xl font-semibold">Jobs</h2>
+                                <div class="flex items-center space-x-2">
+                                    <button class="p-2 hover-chartreuse rounded-lg transition-colors" title="Sort">
+                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4"></path>
+                                        </svg>
+                                    </button>
+                                    <button class="p-2 hover-chartreuse rounded-lg transition-colors" title="Show/Hide Fields">
+                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                                        </svg>
+                                    </button>
+                                    <button class="p-2 hover-chartreuse rounded-lg transition-colors" title="Export CSV">
+                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                                        </svg>
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <!-- Sub-tabs -->
+                            <div class="flex space-x-1 bg-muted p-1 rounded-lg w-fit">
+                                <button class="job-tab px-4 py-2 rounded-md text-sm font-medium bg-white shadow-sm" data-job-tab="all">All</button>
+                                <button class="job-tab px-4 py-2 rounded-md text-sm font-medium hover-chartreuse" data-job-tab="completed">Completed</button>
+                            </div>
+                        </div>
+                        
+                        <!-- Jobs Table -->
+                        <div class="overflow-x-auto">
+                            <table class="w-full">
+                                <thead class="bg-muted">
+                                    <tr>
+                                        <th class="text-left py-4 px-6 font-medium text-muted-foreground">Name</th>
+                                        <th class="text-left py-4 px-6 font-medium text-muted-foreground">Location</th>
+                                        <th class="text-left py-4 px-6 font-medium text-muted-foreground">Status</th>
+                                        <th class="text-left py-4 px-6 font-medium text-muted-foreground">Total Hours</th>
+                                        <th class="text-left py-4 px-6 font-medium text-muted-foreground">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="jobs-table-body">
+                                    <!-- All Jobs View -->
+                                    <tr class="table-row border-b border-border status-active job-row" data-job-view="all" data-mock="true">
+                                        <td class="py-4 px-6 font-medium">Foundation Excavation</td>
+                                        <td class="py-4 px-6 text-muted-foreground">Site Alpha - Building A</td>
+                                        <td class="py-4 px-6">
+                                            <span class="px-3 py-1 rounded-full text-sm bg-green-100 text-green-800">Active</span>
+                                        </td>
+                                        <td class="py-4 px-6 text-muted-foreground">156 hrs</td>
+                                        <td class="py-4 px-6">
+                                            <button class="view-report-btn px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors text-sm" data-job-id="job-1">
+                                                View Report
+                                            </button>
+                                        </td>
+                                    </tr>
+                                    <tr class="job-details hidden border-b border-border bg-muted/30" id="job-1-details" data-mock="true">
+                                        <td colspan="5" class="p-0">
+                                            <div class="expanded-details p-6">
+                                                <!-- @COMPONENT: JobReport -->
+                                                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                                                    <div>
+                                                        <h4 class="font-semibold mb-3">Job Details</h4>
+                                                        <div class="space-y-2 text-sm text-muted-foreground">
+                                                            <p><span class="font-medium">Start Date:</span> March 15, 2024</p>
+                                                            <p><span class="font-medium">Expected End:</span> April 2, 2024</p>
+                                                            <p><span class="font-medium">Notes:</span> Foundation work for new laboratory building. Requires precision excavation to 3.2m depth.</p>
+                                                        </div>
+                                                    </div>
+                                                    <div>
+                                                        <div class="flex items-center justify-between mb-3">
+                                                            <h4 class="font-semibold">Workers & Equipment</h4>
+                                                            <button class="px-3 py-1 bg-chartreuse text-accent-foreground rounded text-sm hover:bg-chartreuse/80 transition-colors">
+                                                                Export CSV
+                                                            </button>
+                                                        </div>
+                                                        <div class="border border-border rounded-lg overflow-hidden">
+                                                            <table class="w-full text-sm">
+                                                                <thead class="bg-muted">
+                                                                    <tr>
+                                                                        <th class="text-left py-2 px-3 font-medium">Name</th>
+                                                                        <th class="text-left py-2 px-3 font-medium">Hours</th>
+                                                                        <th class="text-left py-2 px-3 font-medium">Start</th>
+                                                                        <th class="text-left py-2 px-3 font-medium">End</th>
+                                                                    </tr>
+                                                                </thead>
+                                                                <tbody>
+                                                                    <tr class="border-b border-border" data-mock="true">
+                                                                        <td class="py-2 px-3">John Smith</td>
+                                                                        <td class="py-2 px-3">42</td>
+                                                                        <td class="py-2 px-3">07:00</td>
+                                                                        <td class="py-2 px-3">15:30</td>
+                                                                    </tr>
+                                                                    <tr class="border-b border-border" data-mock="true">
+                                                                        <td class="py-2 px-3">Excavator CAT 320</td>
+                                                                        <td class="py-2 px-3">38</td>
+                                                                        <td class="py-2 px-3">07:30</td>
+                                                                        <td class="py-2 px-3">15:00</td>
+                                                                    </tr>
+                                                                    <tr data-mock="true">
+                                                                        <td class="py-2 px-3">Safety Inspector</td>
+                                                                        <td class="py-2 px-3">28</td>
+                                                                        <td class="py-2 px-3">09:00</td>
+                                                                        <td class="py-2 px-3">13:00</td>
+                                                                    </tr>
+                                                                </tbody>
+                                                            </table>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <!-- @END_COMPONENT: JobReport -->
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    
+                                    <tr class="table-row border-b border-border status-delayed job-row" data-job-view="all" data-mock="true">
+                                        <td class="py-4 px-6 font-medium">Concrete Pouring</td>
+                                        <td class="py-4 px-6 text-muted-foreground">Site Beta - Phase 2</td>
+                                        <td class="py-4 px-6">
+                                            <span class="px-3 py-1 rounded-full text-sm bg-orange-100 text-orange-800">Delayed</span>
+                                        </td>
+                                        <td class="py-4 px-6 text-muted-foreground">89 hrs</td>
+                                        <td class="py-4 px-6">
+                                            <button class="view-report-btn px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors text-sm" data-job-id="job-2">
+                                                View Report
+                                            </button>
+                                        </td>
+                                    </tr>
+                                    <tr class="job-details hidden border-b border-border bg-muted/30" id="job-2-details" data-mock="true">
+                                        <td colspan="5" class="p-0">
+                                            <div class="expanded-details p-6">
+                                                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                                                    <div>
+                                                        <h4 class="font-semibold mb-3">Job Details</h4>
+                                                        <div class="space-y-2 text-sm text-muted-foreground">
+                                                            <p><span class="font-medium">Start Date:</span> March 20, 2024</p>
+                                                            <p><span class="font-medium">Expected End:</span> March 28, 2024</p>
+                                                            <p><span class="font-medium">Notes:</span> Delayed due to weather conditions. Concrete supplier shortage.</p>
+                                                        </div>
+                                                    </div>
+                                                    <div>
+                                                        <div class="flex items-center justify-between mb-3">
+                                                            <h4 class="font-semibold">Workers & Equipment</h4>
+                                                            <button class="px-3 py-1 bg-chartreuse text-accent-foreground rounded text-sm hover:bg-chartreuse/80 transition-colors">
+                                                                Export CSV
+                                                            </button>
+                                                        </div>
+                                                        <div class="border border-border rounded-lg overflow-hidden">
+                                                            <table class="w-full text-sm">
+                                                                <thead class="bg-muted">
+                                                                    <tr>
+                                                                        <th class="text-left py-2 px-3 font-medium">Name</th>
+                                                                        <th class="text-left py-2 px-3 font-medium">Hours</th>
+                                                                        <th class="text-left py-2 px-3 font-medium">Start</th>
+                                                                        <th class="text-left py-2 px-3 font-medium">End</th>
+                                                                    </tr>
+                                                                </thead>
+                                                                <tbody>
+                                                                    <tr class="border-b border-border" data-mock="true">
+                                                                        <td class="py-2 px-3">Mike Johnson</td>
+                                                                        <td class="py-2 px-3">34</td>
+                                                                        <td class="py-2 px-3">06:00</td>
+                                                                        <td class="py-2 px-3">14:00</td>
+                                                                    </tr>
+                                                                    <tr data-mock="true">
+                                                                        <td class="py-2 px-3">Concrete Mixer CM-8</td>
+                                                                        <td class="py-2 px-3">31</td>
+                                                                        <td class="py-2 px-3">06:30</td>
+                                                                        <td class="py-2 px-3">13:30</td>
+                                                                    </tr>
+                                                                </tbody>
+                                                            </table>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    
+                                    <tr class="table-row border-b border-border status-complete job-row" data-job-view="all" data-mock="true">
+                                        <td class="py-4 px-6 font-medium">Site Preparation</td>
+                                        <td class="py-4 px-6 text-muted-foreground">Site Gamma - Zone 1</td>
+                                        <td class="py-4 px-6">
+                                            <span class="px-3 py-1 rounded-full text-sm bg-gray-100 text-gray-800">Complete</span>
+                                        </td>
+                                        <td class="py-4 px-6 text-muted-foreground">324 hrs</td>
+                                        <td class="py-4 px-6">
+                                            <button class="view-report-btn px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors text-sm" data-job-id="job-3">
+                                                View Report
+                                            </button>
+                                        </td>
+                                    </tr>
+                                    <tr class="job-details hidden border-b border-border bg-muted/30" id="job-3-details" data-mock="true">
+                                        <td colspan="5" class="p-0">
+                                            <div class="expanded-details p-6">
+                                                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                                                    <div>
+                                                        <h4 class="font-semibold mb-3">Job Details</h4>
+                                                        <div class="space-y-2 text-sm text-muted-foreground">
+                                                            <p><span class="font-medium">Start Date:</span> February 1, 2024</p>
+                                                            <p><span class="font-medium">Completed:</span> March 10, 2024</p>
+                                                            <p><span class="font-medium">Notes:</span> Site preparation completed on schedule. All environmental checks passed.</p>
+                                                        </div>
+                                                    </div>
+                                                    <div>
+                                                        <div class="flex items-center justify-between mb-3">
+                                                            <h4 class="font-semibold">Workers & Equipment</h4>
+                                                            <button class="px-3 py-1 bg-chartreuse text-accent-foreground rounded text-sm hover:bg-chartreuse/80 transition-colors">
+                                                                Export CSV
+                                                            </button>
+                                                        </div>
+                                                        <div class="border border-border rounded-lg overflow-hidden">
+                                                            <table class="w-full text-sm">
+                                                                <thead class="bg-muted">
+                                                                    <tr>
+                                                                        <th class="text-left py-2 px-3 font-medium">Name</th>
+                                                                        <th class="text-left py-2 px-3 font-medium">Hours</th>
+                                                                        <th class="text-left py-2 px-3 font-medium">Start</th>
+                                                                        <th class="text-left py-2 px-3 font-medium">End</th>
+                                                                    </tr>
+                                                                </thead>
+                                                                <tbody>
+                                                                    <tr class="border-b border-border" data-mock="true">
+                                                                        <td class="py-2 px-3">Sarah Wilson</td>
+                                                                        <td class="py-2 px-3">168</td>
+                                                                        <td class="py-2 px-3">07:00</td>
+                                                                        <td class="py-2 px-3">15:00</td>
+                                                                    </tr>
+                                                                    <tr class="border-b border-border" data-mock="true">
+                                                                        <td class="py-2 px-3">Bulldozer D6T</td>
+                                                                        <td class="py-2 px-3">142</td>
+                                                                        <td class="py-2 px-3">07:30</td>
+                                                                        <td class="py-2 px-3">15:30</td>
+                                                                    </tr>
+                                                                    <tr data-mock="true">
+                                                                        <td class="py-2 px-3">Survey Team</td>
+                                                                        <td class="py-2 px-3">64</td>
+                                                                        <td class="py-2 px-3">08:00</td>
+                                                                        <td class="py-2 px-3">12:00</td>
+                                                                    </tr>
+                                                                </tbody>
+                                                            </table>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    
+                                    <tr class="table-row status-active job-row" data-job-view="all" data-mock="true">
+                                        <td class="py-4 px-6 font-medium">Steel Installation</td>
+                                        <td class="py-4 px-6 text-muted-foreground">Site Delta - Building B</td>
+                                        <td class="py-4 px-6">
+                                            <span class="px-3 py-1 rounded-full text-sm bg-green-100 text-green-800">Active</span>
+                                        </td>
+                                        <td class="py-4 px-6 text-muted-foreground">67 hrs</td>
+                                        <td class="py-4 px-6">
+                                            <button class="view-report-btn px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors text-sm" data-job-id="job-4">
+                                                View Report
+                                            </button>
+                                        </td>
+                                    </tr>
+                                    <tr class="job-details hidden bg-muted/30" id="job-4-details" data-mock="true">
+                                        <td colspan="5" class="p-0">
+                                            <div class="expanded-details p-6">
+                                                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                                                    <div>
+                                                        <h4 class="font-semibold mb-3">Job Details</h4>
+                                                        <div class="space-y-2 text-sm text-muted-foreground">
+                                                            <p><span class="font-medium">Start Date:</span> March 25, 2024</p>
+                                                            <p><span class="font-medium">Expected End:</span> April 15, 2024</p>
+                                                            <p><span class="font-medium">Notes:</span> Structural steel installation for laboratory equipment mounting.</p>
+                                                        </div>
+                                                    </div>
+                                                    <div>
+                                                        <div class="flex items-center justify-between mb-3">
+                                                            <h4 class="font-semibold">Workers & Equipment</h4>
+                                                            <button class="px-3 py-1 bg-chartreuse text-accent-foreground rounded text-sm hover:bg-chartreuse/80 transition-colors">
+                                                                Export CSV
+                                                            </button>
+                                                        </div>
+                                                        <div class="border border-border rounded-lg overflow-hidden">
+                                                            <table class="w-full text-sm">
+                                                                <thead class="bg-muted">
+                                                                    <tr>
+                                                                        <th class="text-left py-2 px-3 font-medium">Name</th>
+                                                                        <th class="text-left py-2 px-3 font-medium">Hours</th>
+                                                                        <th class="text-left py-2 px-3 font-medium">Start</th>
+                                                                        <th class="text-left py-2 px-3 font-medium">End</th>
+                                                                    </tr>
+                                                                </thead>
+                                                                <tbody>
+                                                                    <tr class="border-b border-border" data-mock="true">
+                                                                        <td class="py-2 px-3">Carlos Rodriguez</td>
+                                                                        <td class="py-2 px-3">32</td>
+                                                                        <td class="py-2 px-3">07:00</td>
+                                                                        <td class="py-2 px-3">15:00</td>
+                                                                    </tr>
+                                                                    <tr data-mock="true">
+                                                                        <td class="py-2 px-3">Crane TC-6013</td>
+                                                                        <td class="py-2 px-3">28</td>
+                                                                        <td class="py-2 px-3">08:00</td>
+                                                                        <td class="py-2 px-3">14:00</td>
+                                                                    </tr>
+                                                                </tbody>
+                                                            </table>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                <!-- @END_COMPONENT: JobsTable -->
+            </div>
+        </div>
+        <!-- @END_COMPONENT: MainContent -->
+    </div>
+    <!-- @END_COMPONENT: MainDashboard -->
+
+    <script>
+        (function() {
+            // Tab Navigation
+            let currentTab = 'jobs';
+            let currentJobTab = 'all';
+            let expandedJobId = null;
+
+            // Initialize
+            document.addEventListener('DOMContentLoaded', function() {
+                showTab(currentTab);
+                showJobTab(currentJobTab);
+            });
+
+            // Main tab navigation
+            document.querySelectorAll('.nav-tab').forEach(button => {
+                button.addEventListener('click', function() {
+                    const tab = this.getAttribute('data-tab');
+                    currentTab = tab;
+                    
+                    // Update active tab styling
+                    document.querySelectorAll('.nav-tab').forEach(btn => {
+                        btn.classList.remove('tab-active');
+                    });
+                    this.classList.add('tab-active');
+                    
+                    showTab(tab);
+                });
+            });
+
+            // Job sub-tab navigation
+            document.querySelectorAll('.job-tab').forEach(button => {
+                button.addEventListener('click', function() {
+                    const tab = this.getAttribute('data-job-tab');
+                    currentJobTab = tab;
+                    
+                    // Update active job tab styling
+                    document.querySelectorAll('.job-tab').forEach(btn => {
+                        btn.classList.remove('bg-white', 'shadow-sm');
+                        btn.classList.add('hover-chartreuse');
+                    });
+                    this.classList.remove('hover-chartreuse');
+                    this.classList.add('bg-white', 'shadow-sm');
+                    
+                    showJobTab(tab);
+                });
+            });
+
+            // View report buttons
+            document.querySelectorAll('.view-report-btn').forEach(button => {
+                button.addEventListener('click', function() {
+                    const jobId = this.getAttribute('data-job-id');
+                    const detailsRow = document.getElementById(jobId + '-details');
+                    const expandedDetails = detailsRow.querySelector('.expanded-details');
+                    
+                    if (expandedJobId === jobId) {
+                        // Collapse current
+                        expandedDetails.classList.remove('open');
+                        setTimeout(() => {
+                            detailsRow.classList.add('hidden');
+                        }, 300);
+                        expandedJobId = null;
+                        this.textContent = 'View Report';
+                    } else {
+                        // Collapse any other open reports
+                        if (expandedJobId) {
+                            const prevDetails = document.getElementById(expandedJobId + '-details');
+                            const prevExpanded = prevDetails.querySelector('.expanded-details');
+                            prevExpanded.classList.remove('open');
+                            setTimeout(() => {
+                                prevDetails.classList.add('hidden');
+                            }, 300);
+                            
+                            // Reset previous button text
+                            const prevButton = document.querySelector(`[data-job-id="${expandedJobId}"]`);
+                            if (prevButton) prevButton.textContent = 'View Report';
+                        }
+                        
+                        // Expand current
+                        detailsRow.classList.remove('hidden');
+                        setTimeout(() => {
+                            expandedDetails.classList.add('open');
+                        }, 10);
+                        expandedJobId = jobId;
+                        this.textContent = 'Hide Report';
+                    }
+                });
+            });
+
+            function showTab(tab) {
+                // Hide all tab content
+                document.querySelectorAll('.tab-content').forEach(content => {
+                    content.classList.add('hidden');
+                });
+                
+                // Show selected tab content
+                const targetTab = document.getElementById(tab + '-view');
+                if (targetTab) {
+                    targetTab.classList.remove('hidden');
+                }
+            }
+
+            function showJobTab(tab) {
+                const allRows = document.querySelectorAll('.job-row');
+                
+                if (tab === 'all') {
+                    allRows.forEach(row => {
+                        row.style.display = '';
+                        // Also show any expanded details for visible rows
+                        const viewButton = row.querySelector('.view-report-btn');
+                        if (viewButton) {
+                            const jobId = viewButton.getAttribute('data-job-id');
+                            const detailsRow = document.getElementById(jobId + '-details');
+                            if (expandedJobId === jobId) {
+                                detailsRow.style.display = '';
+                            }
+                        }
+                    });
+                } else if (tab === 'completed') {
+                    allRows.forEach(row => {
+                        const statusSpan = row.querySelector('span');
+                        if (statusSpan && statusSpan.textContent.includes('Complete')) {
+                            row.style.display = '';
+                            // Also show any expanded details for visible rows
+                            const viewButton = row.querySelector('.view-report-btn');
+                            if (viewButton) {
+                                const jobId = viewButton.getAttribute('data-job-id');
+                                const detailsRow = document.getElementById(jobId + '-details');
+                                if (expandedJobId === jobId) {
+                                    detailsRow.style.display = '';
+                                }
+                            }
+                        } else {
+                            row.style.display = 'none';
+                            // Hide details for hidden rows
+                            const viewButton = row.querySelector('.view-report-btn');
+                            if (viewButton) {
+                                const jobId = viewButton.getAttribute('data-job-id');
+                                const detailsRow = document.getElementById(jobId + '-details');
+                                detailsRow.style.display = 'none';
+                            }
+                        }
+                    });
+                }
+            }
+
+            // TODO: Implement search functionality
+            // TODO: Implement sort functionality
+            // TODO: Implement show/hide fields functionality
+            // TODO: Implement CSV export functionality
+            // TODO: Connect to real data source
+            // TODO: Add form validation and error handling
+            // TODO: Implement real-time updates for job status
+            // TODO: Add user authentication and permissions
+        })();
+    </script>
+</body>
+</html>
